@@ -863,21 +863,21 @@ fun SettingsScreen(state: AppState) {
         Text("ЗВУК И ВИД", style = Txt.caps.copy(fontSize = 9.sp))
         Spacer(Modifier.height(6.dp))
         SettingRow("Звуки", "клики, верно, ошибка") {
-            SoftSwitch(state.sound) { state.setSound(it) }
+            SoftSwitch(state.sound) { state.updateSound(it) }
         }
         Spacer(Modifier.height(6.dp))
         SettingRow("Музыка", "только на экране наград") {
-            SoftSwitch(state.music) { state.setMusic(it) }
+            SoftSwitch(state.music) { state.updateMusic(it) }
         }
         Spacer(Modifier.height(6.dp))
         SettingRow("Крупный шрифт", "на 2 pt больше во всех заданиях") {
-            SoftSwitch(state.bigFont) { state.setBigFont(it) }
+            SoftSwitch(state.bigFont) { state.updateBigFont(it) }
         }
         Spacer(Modifier.height(12.dp))
         Text("НАПОМИНАНИЯ", style = Txt.caps.copy(fontSize = 9.sp))
         Spacer(Modifier.height(6.dp))
         SettingRow("Напоминать о занятиях", "будни, 19:00 · тихий пуш") {
-            SoftSwitch(state.reminders) { state.setReminders(it) }
+            SoftSwitch(state.reminders) { state.updateReminders(it) }
         }
         Spacer(Modifier.height(12.dp))
         Text("РОДИТЕЛЬСКИЙ КОНТРОЛЬ", style = Txt.caps.copy(fontSize = 9.sp))

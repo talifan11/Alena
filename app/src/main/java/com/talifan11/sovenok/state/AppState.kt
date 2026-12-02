@@ -113,22 +113,22 @@ class AppState(context: Context) {
         return true
     }
 
-    fun setSound(value: Boolean) {
+    fun updateSound(value: Boolean) {
         sound = value
         prefs.edit().putBoolean("sound", value).apply()
     }
 
-    fun setMusic(value: Boolean) {
+    fun updateMusic(value: Boolean) {
         music = value
         prefs.edit().putBoolean("music", value).apply()
     }
 
-    fun setBigFont(value: Boolean) {
+    fun updateBigFont(value: Boolean) {
         bigFont = value
         prefs.edit().putBoolean("bigFont", value).apply()
     }
 
-    fun setReminders(value: Boolean) {
+    fun updateReminders(value: Boolean) {
         reminders = value
         prefs.edit().putBoolean("reminders", value).apply()
     }
