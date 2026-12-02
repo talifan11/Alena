@@ -8,6 +8,8 @@ android {
     namespace = "com.talifan11.sovenok"
     compileSdk = 35
 
+    val keystorePath: String? = System.getenv("SOVENOK_KEYSTORE")
+
     defaultConfig {
         applicationId = "com.talifan11.sovenok"
         minSdk = 26
@@ -16,9 +18,23 @@ android {
         versionName = "0.0.0-alpha"
     }
 
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("SOVENOK_STORE_PASSWORD")
+                keyAlias = System.getenv("SOVENOK_KEY_ALIAS")
+                keyPassword = System.getenv("SOVENOK_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (keystorePath != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

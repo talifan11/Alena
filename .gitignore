@@ -1,6 +1,7 @@
 # secrets — never commit
 tokenGIT.txt
 srv1_fleet
+keystore/
 *.pem
 *.key
 *.keystore

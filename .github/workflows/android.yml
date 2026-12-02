@@ -13,6 +13,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      KEYSTORE_BASE64: ${{ secrets.SOVENOK_KEYSTORE_BASE64 }}
+      SOVENOK_STORE_PASSWORD: ${{ secrets.SOVENOK_STORE_PASSWORD }}
+      SOVENOK_KEY_ALIAS: ${{ secrets.SOVENOK_KEY_ALIAS }}
+      SOVENOK_KEY_PASSWORD: ${{ secrets.SOVENOK_KEY_PASSWORD }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,14 +34,28 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Decode keystore
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/sovenok.jks"
+            echo "SOVENOK_KEYSTORE=$RUNNER_TEMP/sovenok.jks" >> "$GITHUB_ENV"
+          fi
 
-      - name: Prepare APK
+      - name: Build APK
         run: |
           VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
           echo "Version: $VERSION"
-          cp app/build/outputs/apk/debug/app-debug.apk "sovenok-${VERSION}.apk"
+
+          if [ -n "$SOVENOK_KEYSTORE" ]; then
+            echo "Building signed release APK"
+            gradle :app:assembleRelease --no-daemon --stacktrace
+            cp app/build/outputs/apk/release/app-release.apk "sovenok-${VERSION}.apk"
+          else
+            echo "No keystore secret, falling back to debug APK"
+            gradle :app:assembleDebug --no-daemon --stacktrace
+            cp app/build/outputs/apk/debug/app-debug.apk "sovenok-${VERSION}.apk"
+          fi
+
           echo "APK_NAME=sovenok-${VERSION}.apk" >> "$GITHUB_ENV"
 
       - name: Upload artifact
