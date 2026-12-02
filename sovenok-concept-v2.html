@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Совёнок — экраны 07–15</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#f7efdf;--paper:#fffaf0;--card:#fffdf6;--line:#eadfc9;--line-2:#f0e5d2;
+ --ink:#33271f;--ink-2:#4a3a2b;--muted:#887863;--muted-2:#9b8a73;
+ --green:#4f6f52;--green-dark:#3d5a40;--moss:#7c956b;--sage:#e9f2e3;
+ --gold:#f2b33d;--gold-dark:#d99522;--amber:#f8e9c9;--orange:#e0763c;
+ --clay:#b4553a;--clay-bg:#f7e3d9;
+ --shadow:0 10px 24px rgba(105,77,39,.10);--soft:0 4px 12px rgba(105,77,39,.08);
+ --r-xs:11px;--r-sm:14px;--r-md:16px;--r-lg:19px;--r-xl:22px;--pill:999px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:'Nunito',system-ui,sans-serif;
+ background:radial-gradient(ellipse at 48% 0%,#fff8e9 0%,#f7efdf 58%,#f4ead7 100%)}
+body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;width:110px;height:300px;opacity:.34;background-repeat:no-repeat;background-size:contain}
+body:before{left:10px;top:20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 300'%3E%3Cg fill='none' stroke='%237c956b' stroke-width='2' opacity='.8'%3E%3Cpath d='M25 295C30 220 38 148 67 18'/%3E%3Cpath d='M39 226C8 217 3 193 8 179c23 4 38 19 31 47zM47 181c29-9 37-31 31-47-21 6-37 23-31 47zM56 133c-26-8-34-29-28-43 20 5 34 19 28 43zM66 91c26-10 34-28 29-43-20 7-34 20-29 43z'/%3E%3C/g%3E%3C/svg%3E")}
+body:after{right:4px;bottom:15px;transform:scaleX(-1);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 300'%3E%3Cg fill='none' stroke='%237c956b' stroke-width='2' opacity='.8'%3E%3Cpath d='M25 295C30 220 38 148 67 18'/%3E%3Cpath d='M39 226C8 217 3 193 8 179c23 4 38 19 31 47zM47 181c29-9 37-31 31-47-21 6-37 23-31 47zM56 133c-26-8-34-29-28-43 20 5 34 19 28 43zM66 91c26-10 34-28 29-43-20 7-34 20-29 43z'/%3E%3C/g%3E%3C/svg%3E")}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.045'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.board{position:relative;z-index:1;width:min(1120px,calc(100% - 40px));margin:0 auto;padding:26px 0 40px}
+
+/* ── шапка борда ─────────────────────────────── */
+.board-head{display:grid;grid-template-columns:1fr 300px;gap:24px 40px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:22px}
+.brandline{display:flex;align-items:center;gap:9px;margin-bottom:14px;font:800 11px 'Nunito';letter-spacing:.16em;text-transform:uppercase;color:var(--moss)}
+.brandline img{width:26px;height:26px;border-radius:50%;border:1.5px solid #f1dfbf;object-fit:cover}
+.board-head h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(28px,3.2vw,40px);line-height:1.06;letter-spacing:-.02em;margin:0;max-width:15ch}
+.board-head p{margin:14px 0 0;max-width:56ch;font:600 13.5px/1.55 'Nunito';color:var(--muted)}
+.head-meta{border-left:1px solid var(--line);padding-left:22px;display:flex;flex-direction:column;gap:9px}
+.head-meta div{display:flex;justify-content:space-between;gap:16px;font:700 11.5px 'Nunito';color:var(--muted)}
+.head-meta b{color:var(--ink);font-weight:900}
+
+/* ── группы ──────────────────────────────────── */
+.group{margin-top:38px}
+.group-head{display:grid;grid-template-columns:38px 1fr auto;gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:20px}
+.group-head .num{font:900 11px 'Nunito';letter-spacing:.1em;color:#fff;background:var(--green);border-radius:7px;padding:4px 0;text-align:center}
+.group-head h2{font:900 17px/1.2 'Nunito';margin:0;letter-spacing:-.01em}
+.group-head p{margin:0;max-width:360px;text-align:right;font:700 11.5px/1.4 'Nunito';color:var(--muted)}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 26px;align-items:start}
+.device{margin:0;display:flex;flex-direction:column;gap:9px;min-width:0}
+.device figcaption{display:flex;flex-direction:column;gap:3px;padding:0 4px}
+.device figcaption b{font:900 11.5px/1.2 'Nunito';letter-spacing:.01em}
+.device figcaption span{font:700 10.5px/1.35 'Nunito';color:var(--muted)}
+
+/* ── телефон ─────────────────────────────────── */
+.phone{height:652px;min-width:0;border-radius:32px;overflow:hidden;position:relative;
+ background:linear-gradient(160deg,#fffaf0,#fbf2e3);border:1px solid rgba(216,199,168,.62);
+ box-shadow:0 16px 34px rgba(100,73,38,.16),0 2px 6px rgba(100,73,38,.06)}
+.status{height:34px;padding:12px 19px 0;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900;letter-spacing:.1px}
+.status-icons{display:flex;align-items:center;gap:4px;color:#221c18}
+.status-icons svg{display:block}
+.scroller{position:absolute;top:34px;bottom:75px;left:0;right:0;overflow:auto;scrollbar-width:none;padding:7px 13px 15px}
+.scroller::-webkit-scrollbar{display:none}
+.phone.no-nav .scroller{bottom:0;padding-bottom:18px}
+
+.topbar{height:39px;display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.topbar h2{flex:1;text-align:center;font-size:16.5px;font-weight:900;line-height:1;margin:0}
+.topbar h2.left{text-align:left;font-size:15px}
+.round-btn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff7e9;color:#3d3026;flex:0 0 auto;border:0;cursor:pointer}
+.round-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.round-btn.plain{background:transparent}
+.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+.navbar{position:absolute;z-index:5;left:11px;right:11px;bottom:11px;height:57px;border-radius:20px;
+ background:rgba(255,253,247,.97);box-shadow:0 7px 19px rgba(92,68,35,.14);display:grid;
+ grid-template-columns:repeat(4,1fr);align-items:center;padding:5px 6px;border:1px solid rgba(239,228,207,.7)}
+.nav-item{height:45px;border-radius:15px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;color:#8f806b;font-size:9.5px;font-weight:800;cursor:pointer;transition:background .15s,color .15s}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{background:#28211b;color:#fff}
+.nav-item.active svg{stroke:var(--gold)}
+
+/* ── слоты под иллюстрации ───────────────────── */
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ border:1.5px dashed rgba(166,140,102,.55);border-radius:var(--r-lg);color:#9b8a73;text-align:center;padding:10px;
+ background:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 9px,transparent 9px 18px),#fbf3e4}
+.slot svg{width:22px;height:22px;stroke:#b7a488;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.slot b{font:900 9px/1.3 'Nunito';letter-spacing:.09em;text-transform:uppercase;color:#9a8870}
+.slot span{font:700 8.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b0a08a}
+.slot.hero{aspect-ratio:4/3;border-radius:20px}
+.slot.sq{width:58px;height:58px;border-radius:13px;padding:0;gap:2px}
+.slot.sq b{display:none}
+.slot.wide{aspect-ratio:16/9;border-radius:16px}
+
+/* ── общие элементы ──────────────────────────── */
+.card{background:rgba(255,253,247,.92);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:var(--soft)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.sec-head b{font-size:14px;font-weight:900}
+.sec-head .link{font:800 10.5px 'Nunito';color:#7a6a55;border:0;background:none;padding:0;cursor:pointer}
+.muted{color:var(--muted)}
+.btn{height:46px;width:100%;border:0;border-radius:var(--r-md);font:900 13px 'Nunito';cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(180deg,#f8bf43,#efa928);color:#322317;box-shadow:0 4px 0 var(--gold-dark),0 8px 14px rgba(163,111,25,.15)}
+.btn-primary:active{box-shadow:0 2px 0 var(--gold-dark)}
+.btn-green{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-dark)}
+.btn-green:active{box-shadow:0 2px 0 var(--green-dark)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink-2)}
+.btn-sm{height:38px;font-size:11.5px;border-radius:13px}
+.pill{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:var(--pill);font:900 10px 'Nunito';white-space:nowrap}
+.pill-star{background:#ffedc5;color:#8f5d16}
+.pill-soft{background:#f2e8d6;color:#7b6a55}
+.pill-green{background:#e4eedd;color:#4f6f52}
+.meter{height:8px;border-radius:var(--pill);background:#f0dfc0;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:var(--pill);background:linear-gradient(90deg,#f4c04b,#ef9f24)}
+.meter.g i{background:linear-gradient(90deg,#93b187,#56795a)}
+.meter.w i{background:linear-gradient(90deg,#d98d67,#b4553a)}
+.note{display:flex;gap:7px;align-items:flex-start;font:700 9.5px/1.4 'Nunito';color:var(--muted);padding:0 3px}
+.note svg{width:13px;height:13px;flex:0 0 auto;margin-top:1px;stroke:#a2917a;fill:none;stroke-width:1.8;stroke-linecap:round}
+
+/* ── 07 онбординг ────────────────────────────── */
+.onb-top{display:flex;align-items:center;justify-content:space-between;height:24px;margin-bottom:8px}
+.dots3{display:flex;gap:5px}
+.dots3 i{width:16px;height:4px;border-radius:2px;background:#e3d3b8}
+.dots3 i.on{background:var(--green);width:22px}
+.skip{font:800 10.5px 'Nunito';color:#8b7a64;border:0;background:none;padding:0;cursor:pointer}
+.onb-title{font-size:22px;font-weight:900;line-height:1.1;letter-spacing:-.5px;margin:11px 0 5px}
+.onb-sub{font:700 11.5px/1.45 'Nunito';color:var(--muted);margin:0 0 11px;max-width:95%}
+.field-label{font:800 10px 'Nunito';letter-spacing:.04em;color:#7b6a55;margin:0 2px 6px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:#f4e8d4;border-radius:14px;margin-bottom:11px}
+.seg button{height:33px;border:0;border-radius:10px;background:transparent;font:800 10.5px 'Nunito';color:#7b6a55;cursor:pointer}
+.seg button.on{background:#fffdf6;color:var(--ink);box-shadow:0 2px 6px rgba(105,77,39,.11)}
+.name-input{display:flex;align-items:center;gap:8px;height:44px;border-radius:13px;background:#fffdf6;border:1.5px solid var(--line);padding:0 12px;margin-bottom:11px}
+.name-input input{flex:1;min-width:0;border:0;outline:0;background:none;font:800 13px 'Nunito';color:var(--ink)}
+.name-input svg{width:15px;height:15px;stroke:#a2917a;fill:none;stroke-width:1.8;stroke-linecap:round}
+.onb-foot{margin-top:7px;text-align:center;font:700 9px/1.5 'Nunito';color:#a2917a}
+
+/* ── 08 профиль ──────────────────────────────── */
+.profile{display:flex;gap:11px;align-items:center;padding:11px;border-radius:var(--r-lg);background:#fff9ed;border:1px solid #efe2cd;box-shadow:var(--soft);margin-bottom:8px}
+.profile>img{width:64px;height:64px;border-radius:18px;object-fit:cover;background:#f7e9cd;flex:0 0 auto}
+.profile-txt{flex:1;min-width:0}
+.profile-txt b{display:block;font-size:15px;font-weight:900;line-height:1.1}
+.profile-txt span{display:block;font:700 10.5px 'Nunito';color:var(--muted);margin-top:2px}
+.lvl{display:flex;justify-content:space-between;font:800 9px 'Nunito';color:#8b7a64;margin-top:7px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.tile{background:#fffdf6;border:1px solid var(--line-2);border-radius:15px;padding:7px 4px 6px;text-align:center;box-shadow:var(--soft)}
+.tile b{display:block;font-size:15px;font-weight:900;line-height:1.1}
+.tile span{display:block;font:700 8.5px/1.2 'Nunito';color:var(--muted);margin-top:2px}
+.award-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.award-mini{height:62px;border-radius:14px;background:rgba(255,253,247,.92);border:1px solid var(--line-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:var(--soft)}
+.award-mini img{width:34px;height:34px;object-fit:contain}
+.award-mini span{font:900 8px 'Nunito';color:#6b5b47;line-height:1}
+.award-mini.locked{opacity:.55;filter:grayscale(.85)}
+.list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.list-row{height:43px;border-radius:14px;background:rgba(255,253,247,.9);border:1px solid var(--line-2);box-shadow:var(--soft);display:flex;align-items:center;gap:9px;padding:0 11px;font:800 11.5px 'Nunito';color:var(--ink-2)}
+.list-row .ico{width:16px;height:16px;color:#8b7a64}
+.list-row .chev{margin-left:auto;font:900 13px 'Nunito';color:#b3a48e}
+.banner{display:block;width:100%;height:62px;object-fit:cover;border-radius:14px;margin-bottom:2px}
+
+/* ── 09 мой день ─────────────────────────────── */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:11px}
+.day{height:52px;border-radius:12px;background:rgba(255,253,247,.8);border:1px solid var(--line-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:800 8.5px 'Nunito';color:#a2917a;position:relative}
+.day b{font:900 11.5px 'Nunito';color:var(--ink-2)}
+.day.dot:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--moss)}
+.day.today{background:#28211b;border-color:#28211b;color:#cbb89e}
+.day.today b{color:#fff}
+.day.today:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.streak{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:var(--r-md);background:#eaf0e1;border:1px solid #d9e3cd;margin-bottom:13px}
+.streak .flame{width:30px;height:30px;border-radius:10px;background:#fffdf6;display:grid;place-items:center;flex:0 0 auto}
+.streak .flame svg{width:18px;height:18px;stroke:#b5762c;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.streak b{display:block;font:900 11.5px 'Nunito';color:#3f5a3f}
+.streak span{display:block;font:700 9.5px/1.3 'Nunito';color:#6c8467;margin-top:1px}
+.tl{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;background:rgba(255,253,247,.92);border:1px solid var(--line-2);box-shadow:var(--soft);margin-bottom:7px}
+.tl time{width:34px;font:900 10px 'Nunito';color:#8b7a64;flex:0 0 auto}
+.tl .mark{width:7px;height:7px;border-radius:50%;background:#e0d3bd;flex:0 0 auto}
+.tl.done .mark{background:var(--moss)}
+.tl.now{background:#fff6e2;border-color:#f0dcb2}
+.tl.now .mark{background:var(--gold);box-shadow:0 0 0 3px rgba(242,179,61,.2)}
+.tl .txt{flex:1;min-width:0}
+.tl b{display:block;font:900 11.5px 'Nunito';line-height:1.15}
+.tl span{display:block;font:700 9px 'Nunito';color:var(--muted);margin-top:1px}
+.tl .mini{font:900 8.5px 'Nunito';padding:3px 6px;border-radius:7px;background:#f2e8d6;color:#7b6a55;white-space:nowrap}
+.tl.done .mini{background:#e6eedd;color:#5b7a52}
+.tl.now .mini{background:#f8ddab;color:#8f5d16}
+.tip{display:flex;gap:9px;align-items:center;padding:10px;border-radius:14px;background:#f8e9c9;margin-top:9px}
+.tip img{width:36px;height:36px;border-radius:10px;object-fit:cover;flex:0 0 auto}
+.tip p{margin:0;font:700 9.5px/1.35 'Nunito';color:#6b5a42}
+.tip b{display:block;font:900 10.5px 'Nunito';color:#4a3a2b;margin-bottom:1px}
+
+/* ── 10 задание ──────────────────────────────── */
+.lesson-bar{height:5px;border-radius:3px;background:#eee0c8;overflow:hidden;margin:2px 0 11px}
+.lesson-bar i{display:block;height:100%;width:37%;border-radius:3px;background:linear-gradient(90deg,#f4c04b,#ef9f24)}
+.qcard{border-radius:var(--r-lg);background:#fffdf6;border:1px solid var(--line-2);box-shadow:var(--soft);padding:12px;margin-bottom:9px}
+.qcard .tag{font:900 8.5px 'Nunito';letter-spacing:.09em;text-transform:uppercase;color:#a2917a}
+.qcard p{margin:5px 0 9px;font:800 12.5px/1.4 'Nunito';color:var(--ink)}
+.apples{display:flex;align-items:center;gap:1.5px;height:26px;flex-wrap:nowrap}
+.apple{width:13px;height:14px;border-radius:48% 48% 42% 42%;background:#e65b35;display:inline-block;position:relative;box-shadow:inset -3px -2px 0 rgba(150,53,24,.16);flex:0 0 auto}
+.apple:before{content:"";position:absolute;top:-3px;left:7px;width:5px;height:4px;border-radius:5px 1px 5px 1px;background:#6c9655;transform:rotate(-25deg)}
+.apple.ghost{background:#f0e2cb;box-shadow:none}
+.apple.ghost:before{background:#d8c6a8}
+.plus{font:900 13px 'Nunito';color:#7b6a55;margin:0 3px}
+.answer{height:62px;border-radius:var(--r-md);background:#fffdf6;border:1.5px solid var(--line);box-shadow:inset 0 2px 0 rgba(105,77,39,.035);display:flex;align-items:center;justify-content:center;font:900 30px/1 'Nunito';letter-spacing:.06em;margin-bottom:8px;color:var(--ink)}
+.answer.empty{color:#cbb99d}
+.hintbtn{width:100%;height:36px;border-radius:12px;border:1.5px dashed #e2ceac;background:#fdf5e5;display:flex;align-items:center;gap:7px;padding:0 10px;font:800 10.5px 'Nunito';color:#8b6a3a;cursor:pointer;margin-bottom:8px}
+.hintbtn img{width:20px;height:20px;border-radius:50%;object-fit:cover}
+.hint{display:none;margin:0 0 8px;padding:9px 11px;border-radius:12px;background:#eef4e9;border:1px solid #dbe7d2;font:700 10.5px/1.4 'Nunito';color:#4c6449}
+.hint.on{display:block}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
+.key{height:41px;border-radius:13px;background:rgba(255,253,247,.94);border:1px solid var(--line-2);box-shadow:var(--soft);font:900 17px 'Nunito';color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.key:active{transform:translateY(1px);background:#fdf5e5}
+.key.fn{font-size:12.5px;color:#8b7a64}
+.key svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── 11 викторина ────────────────────────────── */
+.qdots{display:flex;gap:5px;justify-content:center;margin:1px 0 9px}
+.qdots i{width:20px;height:4px;border-radius:2px;background:#ece0ca}
+.qdots i.done{background:var(--moss)}
+.qdots i.cur{background:var(--gold)}
+.q-head{font:900 15px/1.28 'Nunito';letter-spacing:-.2px;margin:0 1px 10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.opt{height:50px;border-radius:14px;background:#fffdf6;border:1.5px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 9px;font:800 11.5px 'Nunito';color:var(--ink);cursor:pointer;text-align:left}
+.opt .l{width:21px;height:21px;border-radius:50%;background:#f6ecd9;display:grid;place-items:center;font:900 10px 'Nunito';color:#8b7a64;flex:0 0 auto}
+.opt.sel{border-color:var(--green);background:#eef4e9}
+.opt.sel .l{background:var(--green);color:#fff}
+.opt.ok{border-color:var(--green);background:#e9f2e3}
+.opt.ok .l{background:var(--green);color:#fff}
+.opt.bad{border-color:#cf8f76;background:#faeee7}
+.opt.bad .l{background:var(--clay);color:#fff}
+
+/* ── 12 разбор ───────────────────────────────── */
+.answer-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.ans-card{border-radius:14px;padding:8px 10px;border:1px solid var(--line-2);background:#fffdf6;box-shadow:var(--soft)}
+.ans-card span{display:block;font:800 8.5px 'Nunito';letter-spacing:.05em;text-transform:uppercase;color:#a2917a}
+.ans-card b{display:flex;align-items:center;gap:5px;font:900 21px/1.2 'Nunito';margin-top:2px}
+.ans-card.ok{background:#e9f2e3;border-color:#cfe0c4}
+.ans-card.ok b{color:#41603f}
+.ans-card.bad{background:#faeee7;border-color:#eed4c7}
+.ans-card.bad b{color:#9c4a30}
+.ans-card svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.owl-say{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.owl-say img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #f1dfbf;flex:0 0 auto}
+.owl-say .bubble{background:#fffdf6;border:1px solid var(--line-2);border-radius:14px;border-top-left-radius:5px;padding:8px 10px;font:700 10.5px/1.4 'Nunito';color:var(--ink-2);box-shadow:var(--soft)}
+.steps{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.step{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:center;padding:8px 10px;border-radius:13px;background:#fffdf6;border:1px solid var(--line-2);box-shadow:var(--soft)}
+.step i{width:20px;height:20px;border-radius:50%;background:#f6e7c8;color:#8a6a2f;font:900 10px 'Nunito';font-style:normal;display:grid;place-items:center}
+.step .eq{font:900 12.5px 'Nunito';line-height:1.2}
+.step .eq small{display:block;font:700 9px 'Nunito';color:var(--muted);margin-top:1px}
+.soon{margin:0 0 10px;font:700 9.5px/1.4 'Nunito';color:#a2917a;padding:0 3px}
+.check{padding:9px 11px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,253,247,.92);box-shadow:var(--soft)}
+.check b{display:block;font:900 8.5px 'Nunito';letter-spacing:.09em;text-transform:uppercase;color:#a2917a;margin-bottom:3px}
+.check p{margin:0 0 7px;font:900 12px 'Nunito';color:var(--ink)}
+.opts3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.opts3 button{height:30px;border-radius:10px;border:1.5px solid var(--line);background:#fffdf6;font:900 11.5px 'Nunito';color:var(--ink);cursor:pointer}
+.opts3 button:active{border-color:var(--green);background:#eef4e9}
+
+/* ── 13 отчёт ────────────────────────────────── */
+.child{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:13px;background:#fff9ed;border:1px solid #efe2cd;margin-bottom:9px}
+.child img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.child b{font:900 11.5px 'Nunito'}
+.child span{font:700 9.5px 'Nunito';color:var(--muted)}
+.child .pill{margin-left:auto}
+.chart{background:#fffdf6;border:1px solid var(--line-2);border-radius:15px;box-shadow:var(--soft);padding:10px 11px 8px;margin-bottom:11px}
+.chart .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.chart .top b{font:900 11px 'Nunito'}
+.chart .top span{font:700 9px 'Nunito';color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:52px;padding:0 1px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.bar i{display:block;width:100%;border-radius:5px 5px 3px 3px;background:#efe0c5}
+.bar.hi i{background:linear-gradient(180deg,#f6c458,#eda52a)}
+.bar b{font:900 7.5px 'Nunito';color:#a2917a}
+.topics{display:flex;flex-direction:column;gap:8px;margin-bottom:11px}
+.topic b{display:flex;justify-content:space-between;font:900 10.5px 'Nunito';margin-bottom:4px}
+.topic b em{font-style:normal;color:#8b7a64;font-weight:800}
+.foot-note{display:flex;gap:6px;align-items:center;justify-content:center;font:700 9px 'Nunito';color:#a2917a;margin-top:8px}
+.foot-note svg{width:12px;height:12px;stroke:#b0a08a;fill:none;stroke-width:1.8;stroke-linecap:round}
+.advice{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:14px;background:#f8e9c9;margin-bottom:10px}
+.advice img{width:30px;height:30px;border-radius:9px;object-fit:cover;flex:0 0 auto}
+.advice p{margin:0;font:700 9.5px/1.35 'Nunito';color:#6b5a42}
+.advice b{display:block;font:900 10.5px 'Nunito';color:#4a3a2b;margin-bottom:1px}
+.strengths{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 11px}
+.strengths i{font:800 9.5px 'Nunito';font-style:normal;color:#5b7a52;background:#e9f2e3;border:1px solid #d8e5cd;border-radius:8px;padding:4px 7px}
+.tomorrow{padding:9px 11px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,253,247,.86);margin-top:9px}
+.tomorrow b{display:block;font:900 8.5px 'Nunito';letter-spacing:.09em;text-transform:uppercase;color:#a2917a;margin-bottom:4px}
+.tomorrow div{display:flex;justify-content:space-between;gap:10px;font:700 9.5px 'Nunito';color:#6b5a42;padding:2px 0}
+.tomorrow div span{font-weight:900;color:#8b7a64;white-space:nowrap}
+.hintmini{width:100%;display:flex;align-items:center;gap:7px;height:38px;border-radius:12px;border:1.5px dashed #e2ceac;background:#fdf5e5;padding:0 10px;font:800 10px 'Nunito';color:#8b6a3a;cursor:pointer;margin:9px 0 0}
+.hintmini img{width:19px;height:19px;border-radius:50%;object-fit:cover}
+.shop-item.locked{opacity:.72}
+.lock-pill{font:900 8.5px 'Nunito';color:#7b6a55;background:#f2e8d6;border-radius:8px;padding:4px 7px;white-space:nowrap}
+.dock{position:absolute;z-index:4;left:13px;right:13px;bottom:13px;padding-top:12px;background:linear-gradient(180deg,rgba(251,242,227,0),rgba(251,242,227,.97) 30%)}
+.phone.docked .scroller{bottom:128px}
+
+/* ── 14 настройки ────────────────────────────── */
+.set-label{font:900 9px 'Nunito';letter-spacing:.1em;text-transform:uppercase;color:#a2917a;margin:12px 3px 6px}
+.set-label:first-of-type{margin-top:2px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 11px;background:rgba(255,253,247,.92);border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--soft);margin-bottom:6px;min-height:43px}
+.row .txt{flex:1;min-width:0}
+.row b{display:block;font:800 11.5px 'Nunito';line-height:1.2}
+.row b.warn{color:#9c4a30}
+.row span{display:block;font:700 9px 'Nunito';color:var(--muted);margin-top:1px}
+.row .meta{font:800 10px 'Nunito';color:#8b7a64;white-space:nowrap}
+.row .chev{font:900 13px 'Nunito';color:#b3a48e}
+.switch{width:38px;height:23px;border-radius:var(--pill);background:#e7d8c1;position:relative;border:0;cursor:pointer;flex:0 0 auto;transition:background .16s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:left .16s}
+.switch[aria-checked="true"]{background:var(--green)}
+.switch[aria-checked="true"]:after{left:18px}
+
+/* ── 15 лавка ────────────────────────────────── */
+.shop-hero{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;background:#f8e9c9;margin-bottom:10px}
+.shop-hero img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.shop-hero p{margin:0;font:700 9.5px/1.35 'Nunito';color:#6b5a42}
+.shop-hero b{display:block;font:900 11px 'Nunito';color:#4a3a2b}
+.shop-item{display:flex;align-items:center;gap:9px;padding:8px;border-radius:15px;background:rgba(255,253,247,.92);border:1px solid var(--line-2);box-shadow:var(--soft);margin-bottom:7px}
+.shop-item .slot.sq{width:52px;height:52px}
+.shop-item .txt{flex:1;min-width:0}
+.shop-item b{display:block;font:900 11px 'Nunito';line-height:1.2}
+.shop-item span{display:block;font:700 8.5px 'Nunito';color:var(--muted);margin-top:2px}
+.buy{height:29px;padding:0 9px;border:0;border-radius:10px;background:linear-gradient(180deg,#f8c152,#eaa62a);color:#3a2a12;font:900 10px 'Nunito';box-shadow:0 2px 0 var(--gold-dark);cursor:pointer;white-space:nowrap}
+.buy:active{transform:translateY(1px);box-shadow:0 1px 0 var(--gold-dark)}
+.buy.done{background:#e7efdf;color:#5b7a52;box-shadow:none}
+.earn{padding:9px 11px;border-radius:14px;border:1px solid var(--line-2);background:#fffdf6;box-shadow:var(--soft);margin-top:9px}
+.earn b{display:block;font:900 8.5px 'Nunito';letter-spacing:.09em;text-transform:uppercase;color:#a2917a;margin-bottom:4px}
+.earn div{display:flex;justify-content:space-between;gap:10px;font:700 9.5px 'Nunito';color:#6b5a42;padding:2px 0}
+.earn div em{font-style:normal;font-weight:900;color:#8f5d16}
+.ver{text-align:center;font:700 9px 'Nunito';color:#b0a08a;margin-top:7px}
+.owned{font:900 8.5px 'Nunito';color:#7b6a55;background:#f2e8d6;border-radius:8px;padding:4px 7px;white-space:nowrap}
+
+/* ── спецификация ────────────────────────────── */
+.spec{margin-top:44px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:26px 34px}
+.spec h3{font:900 11px 'Nunito';letter-spacing:.13em;text-transform:uppercase;color:var(--moss);margin:0 0 12px}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sw{border-radius:10px;border:1px solid var(--line);overflow:hidden;background:#fffdf6}
+.sw i{display:block;height:34px}
+.sw b{display:block;font:900 8.5px 'Nunito';padding:5px 6px 0}
+.sw span{display:block;font:700 8px ui-monospace,monospace;color:var(--muted);padding:0 6px 6px}
+.type-list{display:flex;flex-direction:column;gap:9px}
+.type-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px dashed #e8dbc5;padding-bottom:7px}
+.type-row b{font-weight:900}
+.type-row span{font:700 8.5px ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.rules li{position:relative;padding-left:14px;font:700 10.5px/1.45 'Nunito';color:var(--ink-2)}
+.rules li:before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.board-foot{margin-top:26px;display:flex;justify-content:space-between;gap:16px;font:700 10px 'Nunito';color:#a2917a}
+
+@media(max-width:1000px){
+ .board-head{grid-template-columns:1fr}
+ .head-meta{border-left:0;padding-left:0;flex-direction:row;gap:18px;flex-wrap:wrap}
+ .phones{gap:26px 20px}
+ .spec{grid-template-columns:1fr 1fr}
+}
+@media(max-width:1039px){
+ .phones{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin:0 auto}
+ .group-head{grid-template-columns:34px 1fr}
+ .group-head p{display:none}
+}
+@media(max-width:600px){
+ body:before,body:after{opacity:.16}
+ .board{width:min(342px,calc(100% - 24px));padding-top:18px}
+ .phones{grid-template-columns:1fr;gap:22px}
+ .phone{height:652px}
+ .spec{grid-template-columns:1fr}
+ .board-head h1{font-size:30px}
+ .board-foot{flex-direction:column;gap:6px}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<main class="board">
+
+<header class="board-head">
+ <div>
+  <div class="brandline"><img src="data:image/webp;base64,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" alt="">Совёнок · концепт</div>
+  <h1>Продолжение в том же материале</h1>
+  <p>Девять экранов, которых не хватало продукту: первый запуск, профиль, день ученика, урок, викторина, разбор ошибки, отчёт родителю, настройки и лавка наград. Бумага, лесной зелёный, мёд и терракота — без новых акцентов.</p>
+ </div>
+ <div class="head-meta">
+  <div><span>Экраны</span><b>07–15</b></div>
+  <div><span>Сетка</span><b>330 × 652</b></div>
+  <div><span>Шрифт</span><b>Nunito 500–900</b></div>
+  <div><span>Радиусы</span><b>11 / 16 / 19 / 22</b></div>
+ </div>
+</header>
+
+<!-- ══════════ A. ВХОД И КАРКАС ══════════ -->
+<section class="group">
+ <div class="group-head">
+  <span class="num">A</span>
+  <h2>Вход и каркас</h2>
+  <p>Онбординг, профиль и «мой день» — три экрана, которые держат продукт между уроками.</p>
+ </div>
+ <div class="phones">
+
+  <!-- 07 Онбординг -->
+  <figure class="device">
+   <div class="phone no-nav">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="onb-top">
+      <div class="dots3"><i class="on"></i><i></i><i></i></div>
+      <button class="skip">Пропустить</button>
+     </div>
+     <div class="slot hero" aria-label="Слот под иллюстрацию">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 3-3 5 5"/></svg>
+      <b>Слот · совёнок с рюкзаком</b>
+      <span>onboarding-owl · 1200 × 900</span>
+     </div>
+     <h1 class="onb-title">Привет! Я Сова</h1>
+     <p class="onb-sub">Проверю домашку, объясню, если непонятно, и вовремя остановлю — без «ещё пять заданий».</p>
+     <div class="field-label">Твой класс</div>
+     <div class="seg" data-seg>
+      <button>1 класс</button><button class="on">2 класс</button><button>3 класс</button><button>4 класс</button>
+     </div>
+     <div class="field-label">Как тебя зовут</div>
+     <label class="name-input">
+      <input value="Алиса" aria-label="Имя">
+      <svg viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg>
+     </label>
+     <button class="btn btn-primary">Начать →</button>
+     <div class="onb-foot">Класс и имя можно поменять в профиле</div>
+    </div>
+   </div>
+   <figcaption><b>07 · Онбординг</b><span>Три шага, класс спрашиваем один раз. Никакого «выберите тариф» на входе.</span></figcaption>
+  </figure>
+
+  <!-- 08 Профиль -->
+  <figure class="device">
+   <div class="phone">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="topbar">
+      <div class="round-btn plain" style="visibility:hidden"></div>
+      <h2>Профиль</h2>
+      <button class="round-btn plain" aria-label="Меню"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button>
+     </div>
+
+     <div class="profile">
+      <img src="data:image/webp;base64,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" alt="">
+      <div class="profile-txt">
+       <b>Алиса</b>
+       <span>2 класс · 12 уровень</span>
+       <div class="meter" style="margin-top:6px"><i style="width:71%"></i></div>
+       <div class="lvl"><span>640 XP</span><span>260 XP до 13</span></div>
+      </div>
+     </div>
+
+     <div class="tiles">
+      <div class="tile"><b>5</b><span>дней подряд</span></div>
+      <div class="tile"><b>248</b><span>звёзд</span></div>
+      <div class="tile"><b>9</b><span>наград</span></div>
+     </div>
+
+     <div class="sec-head"><b>Мои награды</b><button class="link">Все 9 →</button></div>
+     <div class="award-row">
+      <div class="award-mini"><img src="data:image/webp;base64,UklGRlIEAABXRUJQVlA4IEYEAACwFQCdASpIADMAPiEOhkGhhZsBlQYAgSzAF7FzmCj3vzRao/XfwlzHpyOxP9V9wHbj8Sj/Q/zzrY+YDdCP6X/l+s69BPy0/2K+Fz9ov3U9muj9MJHTQzOPIZ9VHzXDp+PHqNWSzjkLstElvgj7V+6ib54+jyrAWJVCZu6dnH7zr3FmUevSGyJ0Z5qZ23o28FnxWergmQqw5SeXCkWCxBUV2zdh8lA2WZVvv3skSEA+lzau8ubAAAD+/vq0ZGPvzIWiow/141GAJelLXBp6h8QvpBoDMXnbT/kNzokU8H2mQjRQfTf/htfmF2GqI0L3OZ1Nn677g0NvBbOxhJ1lzeeF8j1IXQ89+H9Erg/aglx3KyJKDfmc+0SIUQ9McED3wK6N4WOqGZhKdQ5vBdfJd1Akf4ikQRehac7lv5fSoeXbfaCZaFcISGfLv1prncnGWpwWGZW/LTgSrp0tr884/N1mCJBJv3fX2sG5ajK/D4x0YADU3bDnaaz+ZkVYfbfa489qur+oJVQSUoki9rn9C28MJjeO5wd3zoSSUTLuoF+Qq6Cr2FUHWDlrJbfDmP+rO+q7X3o4+Q1swg0o6+H5mpSSa70QpwHrAqnylq2Q26F5PlXReBF/u+tQwVLzPrNdGRzFwvFzNczlrw6tUKXuyZHYfneVMfo3Tv59+8oQLe0ijZWlXvmMNwnknkmR/00nXo/KYw30VBdxFFxoNnlP8fZz0mXYVpHdfBg7THosWAYAhGGH1R35Eeh+erdkf35GPnPkJEds+an3rbrHk2HVbifwafmu0RoZRoVOw+JShEjaJfK9aXA+GPWdNC/fP/LZaKWrycxSeyIqWNvvhBfLDspZQgQYuZzEp3HsbXPeO/tF/mLxUBc7YlHuH4xjXAB30z5N/fmfr8GsQEzhfZNMRQJsEE6AkaSmDdulwVxUXzHbYUwb8uYca+FY/W6vnceFxqE0/ATWqRyrJTWnC26dJhM4H/2Wuxu6u9Yqt19FC4tTVj7HAroe1kq3pAYzNhHHwb108Vj/afPSR8BOA0jubcQz3XH6p1pEV229MRpiioeI2gNDvc3yBNvO86inVwD4y0VCtwXGBEJ5N1r3570221TCfFlWpE6epwxKKrko8iUd0FNflDNCOL+30nvK5kMGLXSox80ui68j/8Rq+2ThzvHHNFKTDvnfdiS2v7Dqu2PaA5rSyMod0el7bNUFyTqfAH8f8sZcZu7Vl27zzZ6xeFSDcLJpTTwNRtOP69tG8BMZKXVi8L8IzFVoLwKv9Nev0SsGB8XyNj5PkRwpvLCts75wLtfpkvhbXml0fXhJsvzga4siCLgEnb7yLcZ2F77AA1QFol51spMp/JQnVB6Mtn8lgdwRCO9s1i9p1QlKke4eWIjeYmfgx2jnZ1Jn813sP1dl/IABkFUH1iteYkIHvqm/Fb+N6K/zDj5jQ98bc+FfaOiZliMAAA==" alt=""><span>Звезда</span></div>
+      <div class="award-mini"><img src="data:image/webp;base64,UklGRo4FAABXRUJQVlA4IIIFAACQGQCdASpJADMAPiEMhEGhhs63VQYAgSzAF+1woND3r7APdKqD9I+/3DIHF7RvzHTc8wD9QOlh5iP2i9KP9Zvdz6Bv7Idad6FPlv+zJ+4P7b0crbxP1/wG5tZNsWq4ye2G5E+Or0Cf+LzAfP//S9wv+Xf1T/Y/mpxw37ALj9ln4L48BUrR3r/78eoik60R4AsusWmenswgl2TIBLfu+/GV6C684iWMzzs3yAybjRZk+c3IhiBzdwF33MDdZYmq4zC9TR2oSGlzPdOZ0vnkxbZy84xRxUgA/v/+02EzyU2R6QP0KeJl4j/8Ujk4vjpf+NknbhAXz6PzOXPNqgBvp8vRo9tYbYSWS05lMhlDHNiRiPwfJkV/iw+xHIHcJEMbXOD1KEf/78OR/8HmaQd3ak1ukJMk+MwX/1eZ+5S+cUsGCe0oeeEkoyjre9IV/c4waKyjcGCLJkbY/ZqrrQSLlyAI6/NSkSbov8sTM7PIdGS7dB1Bus2JuRwDQwdoGjtymr5ofuxPuzCK0p48wGtP/zPv+cXX3iBLd4MLRh+FpMVQThEG7ti0mmDbtT/l48fGGJANZ8EcXmx+0ffJjBI3zzRLdVP8a4eSjOlXP0KNxhnIZ2c3ICuAf4kgzde+9HHNJStHUrf44GqI75C/wBOkYUABH02ZQggZ3tX3Hvysape64ATCdTG7RTiF08GBtqqIP79TLssqTovEPI9Gf8omzN2DXXkABxDiTuirP0H6Q+kFfYL3/lXB1q1obY7haJxFBdaX7A/fnqS08A4e2gbyTNODBK7aa979MupuzazMWfGCM/Hhpb0BevVFKgm+/oVsrn/yeEElQ3gXypW8vup/A4QBZMDvwC23I8G0xU6hqicVVGSLfL/u15kVzT6k5SO5q6Ym6XtRFA/u1WvOudpzOIj5bdyEqvWXzHh0wSlzfTbhcDXFbcPJfEfIsJWrHsSf6lcgFq25lH+twMGvXsMmVDEeeKnPHi6jp4TFX+r68U77p0spjmRoe2a+v64CB1vJ05atdMuBhUkzXcC7pj0qWBq+t1wKz5O7X0P7TX4NciMN7hUu8OWLYA4umfoTeFgW9nT/Qsv9Zmr+9yHw1I/6CrgnkJUrzv/qY3FSyjOAu+WpuFmn/Q9yie/0rJgOb4b+/a8RIFwX+aod3yF2fZJyYfnjawRLlgcrsnDj/7yX0yPbPkR12W7rObNhJNGWaTW5A6F2qv0+WDVOMrBNPPkxmBtjsbbzHBIJIaN3mT2eiaiRC/iIaKUmxkzOnwbfmu38O8TfgvFoeDCnhxm52ClD4xOwN772+Pks669A0Yj0X4DBNzRBalYWulLLTw0p1zR4mzNrCrhrhojpWt4SPxnDWhnbE8CYtBNVklRbb/DR4tXe680xH2HgPceY6dmwV7N+maY/PZRFXStKi5asTx8J9/Hnu7TddBaD2ERTzpdu91lbpAvitnwbpOmtKKxrEHzpW63BEBoyrCnPqL4z5PQJr5GwutEveH3uk7ccxz27qkQawP5g/hFgJ9o/Bz7qetRd5GHbTivbkQcLm+7X698D5nxXvGNt78z+PiBqwSeKe7XLsTgHvjpxFODKjRNLw6/eGvlbPGrosuQPIt1J4NFmzdhsAxyZAHq76o5CR8ZHUqMNPGZo2D+J2gYdZYMb26E7WNwlWEeGbiR7i/xdtdsaME8RMudKADW660NMn/Ti1XCp/SMSpi+jde9pn7SB/bZFOLj+jVjTV7Q9LTTdEyewiPk7osyhBPdf31tgnvO4FBcZ1F37PSuZrRYHnc6Q/nnOiJVglKUu87yjVIlz1+e23tLIN18aXu23b5i8aXuo3ix1OPiruUcbluksGkPRU9SzI/G2XiD7CYPrBJzK6ImiF9AAAAA=" alt=""><span>Медаль</span></div>
+      <div class="award-mini"><img src="data:image/webp;base64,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" alt=""><span>Ракета</span></div>
+      <div class="award-mini"><img src="data:image/webp;base64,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" alt=""><span>Кубок</span></div>
+     </div>
+
+     <div class="list">
+      <div class="list-row"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Моя неделя<span class="chev">›</span></div>
+      <div class="list-row"><svg class="ico" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>Родительский доступ<span class="chev">›</span></div>
+     </div>
+
+     <img class="banner" src="data:image/webp;base64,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" alt="">
+    </div>
+    <nav class="navbar" data-nav="3"></nav>
+   </div>
+   <figcaption><b>08 · Профиль</b><span>Экран, куда ведёт четвёртая вкладка: уровень, серия, награды и вход для родителя.</span></figcaption>
+  </figure>
+
+  <!-- 09 Мой день -->
+  <figure class="device">
+   <div class="phone">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="topbar">
+      <h2 class="left" style="text-align:left">Мой день</h2>
+      <button class="round-btn plain" aria-label="Календарь" style="margin-left:auto"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h2M14 14h2M8 17.5h2"/></svg></button>
+     </div>
+
+     <div class="week">
+      <div class="day dot"><b>30</b>Пн</div>
+      <div class="day dot"><b>1</b>Вт</div>
+      <div class="day today"><b>2</b>Ср</div>
+      <div class="day"><b>3</b>Чт</div>
+      <div class="day"><b>4</b>Пт</div>
+      <div class="day"><b>5</b>Сб</div>
+      <div class="day"><b>6</b>Вс</div>
+     </div>
+
+     <div class="streak">
+      <div class="flame"><svg viewBox="0 0 24 24"><path d="M12 3c3 3.6 5.5 6.2 5.5 9.4A5.5 5.5 0 0 1 12 18a5.5 5.5 0 0 1-5.5-5.6C6.5 9.2 9 6.6 12 3z"/><path d="M12 18v3"/></svg></div>
+      <div><b>5 дней подряд</b><span>Ещё 10 минут сегодня — и будет неделя.</span></div>
+     </div>
+
+     <div class="sec-head"><b>Сегодня</b><span class="pill pill-soft">40 мин</span></div>
+
+     <div class="tl done"><time>09:00</time><i class="mark"></i><div class="txt"><b>Математика</b><span>Сложение до 20 · 8 заданий</span></div><span class="mini">Готово</span></div>
+     <div class="tl now"><time>15:30</time><i class="mark"></i><div class="txt"><b>Чтение</b><span>Сказка про лес · глава 2</span></div><span class="mini">Сейчас</span></div>
+     <div class="tl"><time>18:00</time><i class="mark"></i><div class="txt"><b>Окружающий мир</b><span>Времена года · 5 заданий</span></div><span class="mini">Дальше</span></div>
+
+     <div class="tip">
+      <img src="data:image/webp;base64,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" alt="">
+      <p><b>Сова напомнит в 15:20</b>Тихим пушем, без звука — чтобы не отвлекать.</p>
+     </div>
+
+     <div class="tomorrow">
+      <b>Завтра</b>
+      <div><span>Чтение · глава 3</span><span>15:30</span></div>
+      <div><span>Окружающий мир · тест</span><span>18:00</span></div>
+     </div>
+    </div>
+    <nav class="navbar" data-nav="0"></nav>
+   </div>
+   <figcaption><b>09 · Мой день</b><span>Серия, расписание и одно действие в фокусе — вместо стены заданий.</span></figcaption>
+  </figure>
+
+ </div>
+</section>
+
+<!-- ══════════ B. УЧЕБНЫЙ ЦИКЛ ══════════ -->
+<section class="group">
+ <div class="group-head">
+  <span class="num">B</span>
+  <h2>Учебный цикл</h2>
+  <p>Решение, проверка, разбор. Ошибка — не тупик, а следующий шаг.</p>
+ </div>
+ <div class="phones">
+
+  <!-- 10 Задание -->
+  <figure class="device">
+   <div class="phone no-nav">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="topbar">
+      <button class="round-btn plain" aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2>Сложение</h2>
+      <span class="pill pill-soft">3 / 8</span>
+     </div>
+     <div class="lesson-bar"><i></i></div>
+
+     <div class="qcard">
+      <div class="tag">Задача</div>
+      <p>У Алисы было 7 яблок. Мама дала ещё 5. Сколько яблок стало?</p>
+      <div class="apples">
+       <span class="apple"></span><span class="apple"></span><span class="apple"></span><span class="apple"></span><span class="apple"></span><span class="apple"></span><span class="apple"></span>
+       <span class="plus">+</span>
+       <span class="apple ghost"></span><span class="apple ghost"></span><span class="apple ghost"></span><span class="apple ghost"></span><span class="apple ghost"></span>
+      </div>
+     </div>
+
+     <div class="answer empty" data-answer>?</div>
+
+     <button class="hintbtn" data-hint><img src="data:image/webp;base64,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" alt="">Подсказка от Совы</button>
+     <div class="hint" data-hinttext>Сначала добери до десяти: 7 + 3 = 10. Осталось прибавить 2.</div>
+
+     <div class="keypad" data-keypad>
+      <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+      <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+      <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+      <button class="key fn" data-del aria-label="Стереть"><svg viewBox="0 0 24 24"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3 12z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></svg></button><button class="key">0</button><button class="key fn" data-clear>Сброс</button>
+     </div>
+
+     <button class="btn btn-primary">Проверить ответ</button>
+     <div class="onb-foot">Прогресс сохранится — можно вернуться позже</div>
+    </div>
+   </div>
+   <figcaption><b>10 · Задание</b><span>Одна задача на экран, цифровая клавиатура, подсказка по запросу — не сразу.</span></figcaption>
+  </figure>
+
+  <!-- 11 Викторина -->
+  <figure class="device">
+   <div class="phone no-nav">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="topbar">
+      <button class="round-btn plain" aria-label="Закрыть"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2>Викторина</h2>
+      <span class="pill pill-star">★ 248</span>
+     </div>
+
+     <div class="qdots"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i><i></i></div>
+
+     <h3 class="q-head">Кто из зверей делает запасы на зиму?</h3>
+
+     <div class="slot" style="aspect-ratio:16/10;margin-bottom:10px">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 3-3 5 5"/></svg>
+      <b>Слот · белка с орехом</b>
+      <span>quiz-squirrel · 1200 × 750</span>
+     </div>
+
+     <div class="opts" data-opts>
+      <button class="opt sel"><span class="l">А</span>Белка</button>
+      <button class="opt"><span class="l">Б</span>Лиса</button>
+      <button class="opt"><span class="l">В</span>Волк</button>
+      <button class="opt"><span class="l">Г</span>Медведь</button>
+     </div>
+
+     <button class="btn btn-green">Ответить</button>
+     <div class="note" style="margin-top:8px;justify-content:center"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Ошибка не отнимает звёзды — только подсказку.</div>
+     <button class="hintmini"><img src="data:image/webp;base64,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" alt="">Застрял? Сова расскажет про белок</button>
+    </div>
+   </div>
+   <figcaption><b>11 · Викторина</b><span>Вопрос, варианты, звёзды на виду. Экран, который в наборе был только финалом.</span></figcaption>
+  </figure>
+
+  <!-- 12 Разбор -->
+  <figure class="device">
+   <div class="phone no-nav docked">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="topbar">
+      <button class="round-btn plain" aria-label="Назад"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h2>Разбор ошибки</h2>
+      <div style="width:30px"></div>
+     </div>
+
+     <div class="answer-pair">
+      <div class="ans-card bad"><span>Твой ответ</span><b>11<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></b></div>
+      <div class="ans-card ok"><span>Верно</span><b>12<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg></b></div>
+     </div>
+
+     <div class="owl-say">
+      <img src="data:image/webp;base64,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" alt="">
+      <div class="bubble">Почти! Ты прибавил 4 вместо 5. Давай по шагам — такую задачу больше не перепутаешь.</div>
+     </div>
+
+     <div class="steps">
+      <div class="step"><i>1</i><div class="eq">7 + 3 = 10<small>добираем до круглого числа</small></div></div>
+      <div class="step"><i>2</i><div class="eq">5 − 3 = 2<small>столько осталось прибавить</small></div></div>
+      <div class="step"><i>3</i><div class="eq">10 + 2 = 12<small>готово, ответ 12</small></div></div>
+     </div>
+
+     <p class="soon">Похожая задача вернётся через 2 дня — проверим, что запомнилось.</p>
+
+     <div class="check">
+      <b>Проверь себя</b>
+      <p>Сколько будет 8 + 6?</p>
+      <div class="opts3"><button>13</button><button>14</button><button>15</button></div>
+     </div>
+
+    </div>
+    <div class="dock">
+     <button class="btn btn-green" style="margin-bottom:7px">Понятно</button>
+     <button class="btn btn-ghost btn-sm">Спросить Сову</button>
+    </div>
+   </div>
+   <figcaption><b>12 · Разбор</b><span>Сравнение ответов и три шага вместо «неправильно». Возврат к теме через два дня.</span></figcaption>
+  </figure>
+
+ </div>
+</section>
+
+<!-- ══════════ C. ПРОГРЕСС И ВЗРОСЛЫЕ ══════════ -->
+<section class="group">
+ <div class="group-head">
+  <span class="num">C</span>
+  <h2>Прогресс и взрослые</h2>
+  <p>Отчёт, который читают за минуту, настройки без кнопки «удалить» и трата звёзд.</p>
+ </div>
+ <div class="phones">
+
+  <!-- 13 Отчёт -->
+  <figure class="device">
+   <div class="phone no-nav">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="topbar">
+      <button class="round-btn plain" aria-label="Назад"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h2>Отчёт</h2>
+      <button class="round-btn plain" aria-label="Защищено"><svg class="ico" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></button>
+     </div>
+
+     <div class="child"><img src="data:image/webp;base64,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" alt=""><b>Алиса</b><span>· 2 класс</span><span class="pill pill-green">неделя 12</span></div>
+
+     <div class="tiles">
+      <div class="tile"><b>84</b><span>минуты</span></div>
+      <div class="tile"><b>12</b><span>заданий</span></div>
+      <div class="tile"><b>78%</b><span>с первого раза</span></div>
+     </div>
+
+     <div class="chart">
+      <div class="top"><b>Занятия по дням</b><span>ср — самый длинный</span></div>
+      <div class="bars">
+       <div class="bar"><i style="height:12px"></i><b>пн</b></div>
+       <div class="bar"><i style="height:22px"></i><b>вт</b></div>
+       <div class="bar hi"><i style="height:46px"></i><b>ср</b></div>
+       <div class="bar hi"><i style="height:36px"></i><b>чт</b></div>
+       <div class="bar"><i style="height:26px"></i><b>пт</b></div>
+       <div class="bar"><i style="height:8px"></i><b>сб</b></div>
+       <div class="bar"><i style="height:16px"></i><b>вс</b></div>
+      </div>
+     </div>
+
+     <div class="sec-head"><b>Что подтянуть</b><button class="link">Все темы</button></div>
+     <div class="topics">
+      <div class="topic"><b>Сложение <em>82%</em></b><div class="meter g"><i style="width:82%"></i></div></div>
+      <div class="topic"><b>Вычитание <em>54%</em></b><div class="meter w"><i style="width:54%"></i></div></div>
+      <div class="topic"><b>Чтение <em>71%</em></b><div class="meter"><i style="width:71%"></i></div></div>
+     </div>
+
+     <div class="strengths"><i>Сложение — сильно</i><i>Внимание — сильно</i><i>Память — растёт</i></div>
+
+     <div class="advice">
+      <img src="data:image/webp;base64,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" alt="">
+      <p><b>Совет</b>Вычитание проседает после 18:00. Десять минут утром дадут больше, чем полчаса вечером.</p>
+     </div>
+
+     <button class="btn btn-ghost btn-sm">Отправить на почту</button>
+     <div class="foot-note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>Приходит по воскресеньям в 19:00</div>    </div>
+   </div>
+   <figcaption><b>13 · Отчёт родителю</b><span>Три цифры, график и две слабые темы. Без рейтингов и сравнений с другими детьми.</span></figcaption>
+  </figure>
+
+  <!-- 14 Настройки -->
+  <figure class="device">
+   <div class="phone no-nav">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="topbar">
+      <button class="round-btn plain" aria-label="Назад"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h2>Настройки</h2>
+      <div style="width:30px"></div>
+     </div>
+
+     <div class="set-label">Звук и вид</div>
+     <div class="row"><div class="txt"><b>Звуки</b><span>клики, верно, ошибка</span></div><button class="switch" aria-checked="true" data-switch></button></div>
+     <div class="row"><div class="txt"><b>Музыка</b><span>только на экране наград</span></div><button class="switch" aria-checked="false" data-switch></button></div>
+     <div class="row"><div class="txt"><b>Крупный шрифт</b><span>на 2 pt больше во всех заданиях</span></div><button class="switch" aria-checked="false" data-switch></button></div>
+
+     <div class="set-label">Напоминания</div>
+     <div class="row"><div class="txt"><b>Напоминать о занятиях</b><span>будни, 19:00 · тихий пуш</span></div><button class="switch" aria-checked="true" data-switch></button></div>
+
+     <div class="set-label">Родительский контроль</div>
+     <div class="row"><div class="txt"><b>Экранное время</b><span>после лимита — только чтение</span></div><span class="meta">40 мин</span></div>
+     <div class="row"><div class="txt"><b>PIN-код</b><span>нужен для отчёта и настроек</span></div><span class="meta">••••</span></div>
+
+     <div class="set-label">Аккаунт</div>
+     <div class="row"><div class="txt"><b>Профиль ребёнка</b><span>имя, класс, аватар</span></div><span class="chev">›</span></div>
+     <div class="row"><div class="txt"><b class="warn">Выйти из аккаунта</b></div></div>
+     <div class="ver">Версия 2.4 · работает офлайн</div>
+    </div>
+   </div>
+   <figcaption><b>14 · Настройки</b><span>Три группы, семь строк. Всё, что меняет поведение ребёнка, — под родительским PIN.</span></figcaption>
+  </figure>
+
+  <!-- 15 Лавка -->
+  <figure class="device">
+   <div class="phone no-nav">
+    <div class="status" data-status></div>
+    <div class="scroller">
+     <div class="topbar">
+      <button class="round-btn plain" aria-label="Назад"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <h2>Лавка Совы</h2>
+      <span class="pill pill-star">★ <b data-balance>248</b></span>
+     </div>
+
+     <div class="shop-hero">
+      <img src="data:image/webp;base64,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" alt="">
+      <p><b>Звёзды — только за учёбу</b>Купить их нельзя. Образы остаются навсегда.</p>
+     </div>
+
+     <div class="shop-item">
+      <div class="slot sq"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 3-3 5 5"/></svg></div>
+      <div class="txt"><b>Шляпа выпускника</b><span>образ для Совы</span></div>
+      <button class="buy" data-buy data-price="120">★ 120</button>
+     </div>
+
+     <div class="shop-item">
+      <div class="slot sq"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 3-3 5 5"/></svg></div>
+      <div class="txt"><b>Полосатый шарф</b><span>зимняя коллекция</span></div>
+      <span class="owned">Куплено</span>
+     </div>
+
+     <div class="shop-item">
+      <div class="slot sq"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 3-3 5 5"/></svg></div>
+      <div class="txt"><b>Очки в звёздах</b><span>образ для Совы</span></div>
+      <button class="buy" data-buy data-price="150">★ 150</button>
+     </div>
+
+     <div class="shop-item locked">
+      <div class="slot sq"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 3-3 5 5"/></svg></div>
+      <div class="txt"><b>Шапка-невидимка</b><span>откроется в январе</span></div>
+      <span class="lock-pill">Скоро</span>
+     </div>
+
+     <button class="btn btn-ghost btn-sm" style="margin-top:3px">Ещё 6 образов →</button>
+
+     <div class="note" style="margin-top:9px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Цены не меняются и не сгорают — можно копить спокойно.</div>
+
+     <div class="earn">
+      <b>Как копить звёзды</b>
+      <div><span>Задание без ошибок</span><em>+1</em></div>
+      <div><span>Викторина на пять из пяти</span><em>+5</em></div>
+      <div><span>Неделя без пропусков</span><em>+20</em></div>
+     </div>
+    </div>
+   </div>
+   <figcaption><b>15 · Лавка Совы</b><span>Звёзды тратятся на внешний вид, а не на доступ к заданиям. Никаких таймеров и «осталось 2 часа».</span></figcaption>
+  </figure>
+
+ </div>
+</section>
+
+<!-- ══════════ СПЕЦИФИКАЦИЯ ══════════ -->
+<section class="spec">
+ <div>
+  <h3>Палитра</h3>
+  <div class="pal">
+   <div class="sw"><i style="background:#f7efdf"></i><b>Бумага</b><span>#F7EFDF</span></div>
+   <div class="sw"><i style="background:#fffdf6"></i><b>Карточка</b><span>#FFFDF6</span></div>
+   <div class="sw"><i style="background:#eadfc9"></i><b>Линия</b><span>#EADFC9</span></div>
+   <div class="sw"><i style="background:#33271f"></i><b>Чернила</b><span>#33271F</span></div>
+   <div class="sw"><i style="background:#4f6f52"></i><b>Лес</b><span>#4F6F52</span></div>
+   <div class="sw"><i style="background:#7c956b"></i><b>Мох</b><span>#7C956B</span></div>
+   <div class="sw"><i style="background:#f2b33d"></i><b>Мёд</b><span>#F2B33D</span></div>
+   <div class="sw"><i style="background:#e0763c"></i><b>Терракота</b><span>#E0763C</span></div>
+   <div class="sw"><i style="background:#b4553a"></i><b>Глина</b><span>#B4553A</span></div>
+  </div>
+ </div>
+ <div>
+  <h3>Типографика</h3>
+  <div class="type-list">
+   <div class="type-row"><b style="font-size:23px;line-height:1">Привет</b><span>23 / 900 · заголовок</span></div>
+   <div class="type-row"><b style="font-size:16px">Профиль</b><span>16 / 900 · экран</span></div>
+   <div class="type-row"><b style="font-size:14px">Мои награды</b><span>14 / 900 · секция</span></div>
+   <div class="type-row"><b style="font-size:12px">Сложение до 20</b><span>12 / 800 · текст</span></div>
+   <div class="type-row"><b style="font-size:10px">5 дней подряд</b><span>10 / 700 · подпись</span></div>
+   <div class="type-row"><b style="font-size:9px;letter-spacing:.08em">ЗВУК И ВИД</b><span>9 / 900 · капс</span></div>
+  </div>
+ </div>
+ <div>
+  <h3>Правила, чтобы стиль не расползся</h3>
+  <ul class="rules">
+   <li>Мёд — только действие и награда. Ни одного декоративного жёлтого пятна.</li>
+   <li>Иконки — обводка 1.9, сетка 24. Эмодзи не используем, даже для кубка.</li>
+   <li>Фон только тёплый: #FFFDF6 или #FFF9ED. Чистый белый выбивается.</li>
+   <li>Иллюстрации — с мягким краем и бумажной текстурой, без текста внутри.</li>
+   <li>Один экран — одна задача. Второе действие уходит в подвал.</li>
+   <li>Ошибка — глина #B4553A, не красный. Ребёнку не должно быть стыдно.</li>
+  </ul>
+ </div>
+</section>
+
+<footer class="board-foot">
+ <span>Совёнок · продолжение концепта, экраны 07–15</span>
+ <span>Слоты с пунктиром — под ваши иллюстрации, размеры указаны на плашках</span>
+</footer>
+
+</main>
+
+<script>
+const ICONS={
+ home:'<path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"/>',
+ tray:'<path d="M7 4h10l2 4-2 12H7L5 8zM5 8h14M9 4V2m6 2V2M9 12l2 2 4-4"/>',
+ chat:'<path d="M4 5.5A3.5 3.5 0 0 1 7.5 2h9A3.5 3.5 0 0 1 20 5.5v8a3.5 3.5 0 0 1-3.5 3.5H10l-6 4z"/>',
+ user:'<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+};
+const NAV=[['Главная','home'],['Достижения','tray'],['Чат','chat'],['Профиль','user']];
+
+document.querySelectorAll('[data-status]').forEach(el=>{
+ el.innerHTML='<span>9:41</span><span class="status-icons"><svg width="57" height="14" viewBox="0 0 57 14"><path d="M2 12V9M7 12V7M12 12V4M17 12V1" stroke="#251e19" stroke-width="2.3" stroke-linecap="round"/><path d="M25 5.3c4-3.6 9-3.6 13 0M28 8c2.2-2 4.8-2 7 0M31.5 11h.1" fill="none" stroke="#251e19" stroke-width="1.7" stroke-linecap="round"/><rect x="43" y="2" width="11" height="10" rx="2.4" fill="none" stroke="#251e19" stroke-width="1.3"/><rect x="54.5" y="5" width="2" height="4" rx="1" fill="#251e19"/></svg></span>';
+});
+
+document.querySelectorAll('[data-nav]').forEach(nav=>{
+ const active=Number(nav.dataset.nav);
+ nav.innerHTML=NAV.map(([label,key],i)=>
+  '<div class="nav-item'+(i===active?' active':'')+'" data-tab="'+i+'"><svg viewBox="0 0 24 24">'+ICONS[key]+'</svg><span>'+label+'</span></div>'
+ ).join('');
+ nav.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click',()=>{
+  nav.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  item.classList.add('active');
+ }));
+});
+
+document.querySelectorAll('[data-seg]').forEach(seg=>{
+ seg.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+  seg.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+ }));
+});
+
+document.querySelectorAll('[data-switch]').forEach(sw=>sw.addEventListener('click',()=>{
+ sw.setAttribute('aria-checked', sw.getAttribute('aria-checked')==='true'?'false':'true');
+}));
+
+const hintBtn=document.querySelector('[data-hint]');
+if(hintBtn) hintBtn.addEventListener('click',()=>{
+ const h=document.querySelector('[data-hinttext]');
+ h.classList.toggle('on');
+ hintBtn.lastChild.textContent=h.classList.contains('on')?'Подсказка открыта':'Подсказка от Совы';
+});
+
+const answerEl=document.querySelector('[data-answer]');
+const keypad=document.querySelector('[data-keypad]');
+if(answerEl&&keypad){
+ let val='';
+ const render=()=>{
+  answerEl.textContent=val||'?';
+  answerEl.classList.toggle('empty',!val);
+ };
+ keypad.addEventListener('click',e=>{
+  const btn=e.target.closest('button'); if(!btn) return;
+  if(btn.dataset.del){val=val.slice(0,-1);}
+  else if(btn.dataset.clear){val='';}
+  else if(/^\d$/.test(btn.textContent)){if(val.length<3) val+=btn.textContent;}
+  render();
+ });
+ render();
+}
+
+document.querySelectorAll('[data-opts]').forEach(group=>{
+ group.querySelectorAll('.opt').forEach(opt=>opt.addEventListener('click',()=>{
+  group.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel','ok','bad'));
+  opt.classList.add('sel');
+ }));
+});
+
+document.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{
+ if(btn.classList.contains('done')) return;
+ const price=Number(btn.dataset.price);
+ const balEl=document.querySelector('[data-balance]');
+ const balance=Number(balEl.textContent);
+ if(balance<price){ btn.textContent='Не хватает'; return; }
+ balEl.textContent=balance-price;
+ btn.classList.add('done');
+ btn.textContent='Куплено';
+}));
+</script>
+</body>
+</html>

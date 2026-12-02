@@ -1,0 +1,28 @@
+# secrets — never commit
+tokenGIT.txt
+srv1_fleet
+*.pem
+*.key
+*.keystore
+*.jks
+
+# android / gradle
+.gradle/
+build/
+*/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# local tooling
+_ref_assets/
+.multitool/
+.gigatool/
+
+# os
+.DS_Store
+Thumbs.db
