@@ -16,6 +16,8 @@ Kotlin + Jetpack Compose, без сторонних UI-библиотек.
 
 `0.0.0-alpha`, versionCode 1. Тег релиза: `v0.0.0-alpha`.
 
+APK: https://github.com/talifan11/Alena/releases/tag/v0.0.0-alpha
+
 ## Сборка
 
 Локально нужен JDK 17 и Android SDK 35. В CI используется Gradle 8.9 и AGP 8.7.3.

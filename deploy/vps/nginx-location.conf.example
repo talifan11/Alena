@@ -1,0 +1,8 @@
+# Добавить ВНУТРЬ существующего server { } этого сайта.
+# Не создавать новый server и не менять чужие location.
+
+location /alena/ {
+    root /var/www;
+    autoindex off;
+    add_header Cache-Control "no-store";
+}
