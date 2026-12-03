@@ -1,9 +1,11 @@
 package com.talifan11.sovenok.ui
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.talifan11.sovenok.R
@@ -33,30 +35,55 @@ object Paper {
     val dim = Color(0xFF8F806B)
 }
 
-val Nunito = FontFamily(
-    Font(R.font.nunito_regular, FontWeight.Normal),
-    Font(R.font.nunito_semibold, FontWeight.SemiBold),
-    Font(R.font.nunito_bold, FontWeight.Bold),
-    Font(R.font.nunito_extrabold, FontWeight.ExtraBold),
-    Font(R.font.nunito_black, FontWeight.Black)
+@OptIn(ExperimentalTextApi::class)
+private fun variableFont(res: Int, weight: Int, axis: Int = weight) = Font(
+    resId = res,
+    weight = FontWeight(weight),
+    variationSettings = FontVariation.Settings(FontVariation.weight(axis))
+)
+
+val Comfortaa = FontFamily(
+    variableFont(R.font.comfortaa, 400),
+    variableFont(R.font.comfortaa, 500),
+    variableFont(R.font.comfortaa, 600),
+    variableFont(R.font.comfortaa, 700),
+    variableFont(R.font.comfortaa, 800, 700),
+    variableFont(R.font.comfortaa, 900, 700)
+)
+
+val GolosText = FontFamily(
+    variableFont(R.font.golos_text, 400),
+    variableFont(R.font.golos_text, 500),
+    variableFont(R.font.golos_text, 600),
+    variableFont(R.font.golos_text, 700),
+    variableFont(R.font.golos_text, 800),
+    variableFont(R.font.golos_text, 900)
 )
 
 object Txt {
-    private fun style(size: Float, weight: FontWeight, color: Color, line: Float) = TextStyle(
-        fontFamily = Nunito,
+    private fun display(size: Float, weight: FontWeight, color: Color, line: Float) = TextStyle(
+        fontFamily = Comfortaa,
         fontWeight = weight,
         fontSize = size.sp,
         lineHeight = line.sp,
         color = color
     )
 
-    val brand = style(20f, FontWeight.Black, Paper.ink, 22f).copy(letterSpacing = (-0.3).sp)
-    val title = style(23f, FontWeight.Black, Paper.ink, 26f).copy(letterSpacing = (-0.4).sp)
-    val screen = style(16.5f, FontWeight.Black, Paper.ink, 19f)
-    val section = style(14f, FontWeight.Black, Paper.ink, 17f)
-    val body = style(12.5f, FontWeight.Bold, Paper.ink, 17f)
-    val bodySoft = style(11.5f, FontWeight.Bold, Paper.muted, 16f)
-    val small = style(10.5f, FontWeight.Bold, Paper.muted, 14f)
-    val micro = style(9f, FontWeight.ExtraBold, Paper.muted, 11f)
-    val caps = style(9f, FontWeight.Black, Paper.muted, 11f).copy(letterSpacing = 0.9.sp)
+    private fun text(size: Float, weight: FontWeight, color: Color, line: Float) = TextStyle(
+        fontFamily = GolosText,
+        fontWeight = weight,
+        fontSize = size.sp,
+        lineHeight = line.sp,
+        color = color
+    )
+
+    val brand = display(20f, FontWeight.Black, Paper.ink, 23f).copy(letterSpacing = (-0.2).sp)
+    val title = display(23f, FontWeight.Black, Paper.ink, 27f).copy(letterSpacing = (-0.3).sp)
+    val screen = display(16.5f, FontWeight.Black, Paper.ink, 20f)
+    val section = display(14f, FontWeight.Black, Paper.ink, 18f)
+    val body = text(12.5f, FontWeight.SemiBold, Paper.ink, 17f)
+    val bodySoft = text(11.5f, FontWeight.Medium, Paper.muted, 16f)
+    val small = text(10.5f, FontWeight.Medium, Paper.muted, 14f)
+    val micro = text(9f, FontWeight.SemiBold, Paper.muted, 11f)
+    val caps = text(9f, FontWeight.Bold, Paper.muted, 11f).copy(letterSpacing = 0.9.sp)
 }

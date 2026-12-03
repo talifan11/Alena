@@ -2,6 +2,13 @@ package com.talifan11.sovenok.ui
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +18,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import com.talifan11.sovenok.state.AppState
 import com.talifan11.sovenok.state.Screen
@@ -32,23 +40,34 @@ fun SovenokApp(state: AppState) {
                 .navigationBarsPadding()
                 .imePadding()
         ) {
-            Box(Modifier.weight(1f)) {
-                when (val screen = state.screen) {
-                    Screen.Onboarding -> OnboardingScreen(state)
-                    Screen.Home -> HomeScreen(state)
-                    Screen.Tasks -> TasksScreen(state)
-                    Screen.Lesson -> LessonScreen(state)
-                    Screen.Quiz -> QuizScreen(state)
-                    is Screen.QuizResult -> QuizResultScreen(state, screen.score, screen.total)
-                    Screen.Materials -> MaterialsScreen(state)
-                    Screen.Chat -> ChatScreen(state)
-                    Screen.Achievements -> AchievementsScreen(state)
-                    Screen.Profile -> ProfileScreen(state)
-                    Screen.Day -> DayScreen(state)
-                    is Screen.Mistake -> MistakeScreen(state, screen.answer)
-                    Screen.Report -> ReportScreen(state)
-                    Screen.Settings -> SettingsScreen(state)
-                    Screen.Shop -> ShopScreen(state)
+            Box(Modifier.weight(1f).clipToBounds()) {
+                AnimatedContent(
+                    targetState = state.screen,
+                    transitionSpec = {
+                        (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 16 })
+                            .togetherWith(
+                                fadeOut(tween(140)) + slideOutHorizontally(tween(140)) { -it / 24 }
+                            )
+                    },
+                    label = "screen"
+                ) { screen ->
+                    when (screen) {
+                        Screen.Onboarding -> OnboardingScreen(state)
+                        Screen.Home -> HomeScreen(state)
+                        Screen.Tasks -> TasksScreen(state)
+                        Screen.Lesson -> LessonScreen(state)
+                        Screen.Quiz -> QuizScreen(state)
+                        is Screen.QuizResult -> QuizResultScreen(state, screen.score, screen.total)
+                        Screen.Materials -> MaterialsScreen(state)
+                        Screen.Chat -> ChatScreen(state)
+                        Screen.Achievements -> AchievementsScreen(state)
+                        Screen.Profile -> ProfileScreen(state)
+                        Screen.Day -> DayScreen(state)
+                        is Screen.Mistake -> MistakeScreen(state, screen.answer)
+                        Screen.Report -> ReportScreen(state)
+                        Screen.Settings -> SettingsScreen(state)
+                        Screen.Shop -> ShopScreen(state)
+                    }
                 }
             }
             if (state.screen.showsNav) {

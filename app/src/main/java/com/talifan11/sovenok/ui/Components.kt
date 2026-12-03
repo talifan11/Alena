@@ -1,5 +1,7 @@
 package com.talifan11.sovenok.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -310,8 +312,8 @@ fun HeroCard(
                 title,
                 style = Txt.title.copy(
                     color = Color(0xFFFFFAF0),
-                    fontSize = 16.sp,
-                    lineHeight = 19.sp
+                    fontSize = 14.sp,
+                    lineHeight = 17.sp
                 ),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
@@ -591,12 +593,27 @@ fun BottomNav(current: Screen, onSelect: (Screen) -> Unit) {
     ) {
         items.forEach { (screen, label, icon) ->
             val active = current == screen
+            val itemBg = animateColorAsState(
+                targetValue = if (active) Paper.dark else Color.Transparent,
+                animationSpec = tween(180),
+                label = "navBg"
+            ).value
+            val itemTint = animateColorAsState(
+                targetValue = if (active) Paper.gold else Paper.dim,
+                animationSpec = tween(180),
+                label = "navTint"
+            ).value
+            val labelColor = animateColorAsState(
+                targetValue = if (active) Color.White else Paper.dim,
+                animationSpec = tween(180),
+                label = "navLabel"
+            ).value
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(15.dp))
-                    .background(if (active) Paper.dark else Color.Transparent)
+                    .background(itemBg)
                     .clickable { onSelect(screen) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
@@ -604,7 +621,7 @@ fun BottomNav(current: Screen, onSelect: (Screen) -> Unit) {
                 Icon(
                     icon,
                     contentDescription = null,
-                    tint = if (active) Paper.gold else Paper.dim,
+                    tint = itemTint,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(Modifier.height(1.dp))
@@ -613,7 +630,7 @@ fun BottomNav(current: Screen, onSelect: (Screen) -> Unit) {
                     style = Txt.micro.copy(
                         fontSize = 9.5.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (active) Color.White else Paper.dim
+                        color = labelColor
                     ),
                     maxLines = 1
                 )
