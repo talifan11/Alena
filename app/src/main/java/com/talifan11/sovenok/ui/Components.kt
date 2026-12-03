@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -251,6 +253,127 @@ fun GreenButton(
             contentAlignment = Alignment.Center
         ) {
             Text(text, style = Txt.body.copy(fontWeight = FontWeight.Black, color = Color.White))
+        }
+    }
+}
+
+@Composable
+fun HeroCard(
+    kicker: String,
+    title: String,
+    subtitle: String? = null,
+    buttonText: String? = null,
+    modifier: Modifier = Modifier,
+    onButtonClick: (() -> Unit)? = null
+) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(1515f / 951f)
+            .clip(RoundedCornerShape(20.dp))
+    ) {
+        Image(
+            painter = painterResource(R.drawable.home_hero),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        0f to Color(0x33000000),
+                        0.62f to Color(0x00000000)
+                    )
+                )
+        )
+        Column(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(0.60f)
+                .padding(start = 17.dp, end = 2.dp, top = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                kicker,
+                style = Txt.micro.copy(
+                    color = Color(0xFFFFF3DA),
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.9.sp
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(5.dp))
+            Text(
+                title,
+                style = Txt.title.copy(
+                    color = Color(0xFFFFFAF0),
+                    fontSize = 17.sp,
+                    lineHeight = 20.sp
+                ),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (subtitle != null) {
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    subtitle,
+                    style = Txt.small.copy(
+                        color = Color(0xFFFFF3DA),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        lineHeight = 13.sp
+                    ),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (buttonText != null && onButtonClick != null) {
+                Spacer(Modifier.height(11.dp))
+                HeroButton(buttonText, onButtonClick)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroButton(text: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(13.dp)
+    Box {
+        Box(
+            Modifier
+                .matchParentSize()
+                .offset(y = 3.dp)
+                .clip(shape)
+                .background(Color(0xFFC98A18))
+        )
+        Row(
+            Modifier
+                .height(40.dp)
+                .clip(shape)
+                .background(Brush.verticalGradient(listOf(Color(0xFFF9C64E), Color(0xFFEFAC28))))
+                .clickable(onClick = onClick)
+                .padding(start = 13.dp, end = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text,
+                style = Txt.small.copy(
+                    fontWeight = FontWeight.Black,
+                    fontSize = 12.sp,
+                    color = Color(0xFF332317)
+                ),
+                maxLines = 1
+            )
+            Spacer(Modifier.width(5.dp))
+            Icon(
+                Icons.Filled.PlayArrow,
+                contentDescription = null,
+                tint = Color(0xFF332317),
+                modifier = Modifier.size(14.dp)
+            )
         }
     }
 }

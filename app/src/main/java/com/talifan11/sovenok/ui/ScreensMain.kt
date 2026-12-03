@@ -102,22 +102,10 @@ fun OnboardingScreen(state: AppState) {
             )
         }
         Spacer(Modifier.height(10.dp))
-        Image(
-            painter = painterResource(R.drawable.home_hero),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(4f / 3f)
-                .clip(RoundedCornerShape(20.dp))
-        )
-        Spacer(Modifier.height(14.dp))
-        Text("Привет! Я Сова", style = Txt.title)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Проверю домашку, объясню, если непонятно, и вовремя остановлю — без «ещё пять заданий».",
-            style = Txt.bodySoft,
-            modifier = Modifier.fillMaxWidth(0.95f)
+        HeroCard(
+            kicker = "ЗНАКОМСТВО",
+            title = "Привет! Я Сова",
+            subtitle = "Проверю домашку, объясню, если непонятно, и вовремя остановлю — без «ещё пять заданий»."
         )
         Spacer(Modifier.height(14.dp))
         Text("ТВОЙ КЛАСС", style = Txt.caps)
@@ -185,15 +173,11 @@ fun HomeScreen(state: AppState) {
             RoundBtn(Icons.Filled.Settings, { state.push(Screen.Settings) })
         }
         Spacer(Modifier.height(9.dp))
-        Image(
-            painter = painterResource(R.drawable.home_hero),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(4f / 3f)
-                .clip(RoundedCornerShape(19.dp))
-        )
+        HeroCard(
+            kicker = "ПРИВЕТ, ${state.name.ifBlank { "ДРУГ" }.uppercase()}!",
+            title = "Учиться можно с удовольствием!",
+            buttonText = "Начать обучение"
+        ) { state.push(Screen.Tasks) }
         Spacer(Modifier.height(14.dp))
         SectionHead("Разделы")
         Spacer(Modifier.height(8.dp))
