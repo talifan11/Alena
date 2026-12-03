@@ -4,6 +4,10 @@ sealed interface Screen {
     data object Onboarding : Screen
     data object Home : Screen
     data object Tasks : Screen
+    data object Mistakes : Screen
+    data object Marathon : Screen
+    data object Reference : Screen
+    data object Pochemuchka : Screen
     data object Lesson : Screen
     data object Quiz : Screen
     data class QuizResult(val score: Int, val total: Int) : Screen

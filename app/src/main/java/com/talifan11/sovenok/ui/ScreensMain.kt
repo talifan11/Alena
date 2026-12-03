@@ -183,32 +183,63 @@ fun HomeScreen(state: AppState) {
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuickCard(
-                "Задания",
-                "Домашняя работа",
-                R.drawable.ic_quick_tasks,
-                Modifier.weight(1f)
+                "Мои задания",
+                "От учителя и репетитора",
+                R.drawable.ic_section_tasks,
+                Modifier.weight(1f),
+                badge = "${Content.tasks.size} задания"
             ) { state.push(Screen.Tasks) }
             QuickCard(
-                "Викторина",
-                "Проверь себя",
-                R.drawable.ic_quick_quiz,
-                Modifier.weight(1f)
-            ) { state.push(Screen.Quiz) }
+                "Работа над ошибками",
+                "Похожие задания",
+                R.drawable.ic_section_mistakes,
+                Modifier.weight(1f),
+                badge = "${Content.mistakeTopics.size} темы",
+                badgeBg = Paper.clayBg,
+                badgeFg = Color(0xFFA34E2E)
+            ) { state.push(Screen.Mistakes) }
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             QuickCard(
-                "Материалы",
-                "Учебные материалы",
-                R.drawable.ic_quick_materials,
-                Modifier.weight(1f)
-            ) { state.push(Screen.Materials) }
+                "Марафон",
+                "Зимний марафон",
+                R.drawable.ic_section_marathon,
+                Modifier.weight(1f),
+                badge = "Декабрь",
+                badgeBg = Paper.sage,
+                badgeFg = Paper.green
+            ) { state.push(Screen.Marathon) }
             QuickCard(
+                "Справочник",
+                "Правила и материалы",
+                R.drawable.ic_section_reference,
+                Modifier.weight(1f),
+                badge = "${state.grade} класс",
+                badgeBg = Color(0xFFEFE7D6),
+                badgeFg = Color(0xFF6B5A43)
+            ) { state.push(Screen.Reference) }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            QuickCard(
+                "Вопрос-ответ",
                 "Спроси Сову",
-                "Получить ответ",
-                R.drawable.ic_quick_chat,
-                Modifier.weight(1f)
+                R.drawable.ic_section_qa,
+                Modifier.weight(1f),
+                badge = "Сова",
+                badgeBg = Paper.sage,
+                badgeFg = Paper.green
             ) { state.root(Screen.Chat) }
+            QuickCard(
+                "Почемучка",
+                "Логика и почему",
+                R.drawable.ic_section_why,
+                Modifier.weight(1f),
+                badge = "Вопрос дня",
+                badgeBg = Paper.amber,
+                badgeFg = Color(0xFF8A5B12)
+            ) { state.push(Screen.Pochemuchka) }
         }
         Spacer(Modifier.height(6.dp))
     }
@@ -220,12 +251,15 @@ private fun QuickCard(
     subtitle: String,
     @DrawableRes image: Int,
     modifier: Modifier = Modifier,
+    badge: String? = null,
+    badgeBg: Color = Paper.amber,
+    badgeFg: Color = Color(0xFF8A5B12),
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(18.dp)
     Box(
         modifier = modifier
-            .height(118.dp)
+            .height(132.dp)
             .clip(shape)
             .clickable(onClick = onClick)
     ) {
@@ -238,14 +272,12 @@ private fun QuickCard(
                 modifier = Modifier
                     .size(52.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFFFF3DC)),
-                contentAlignment = Alignment.Center
             ) {
                 Image(
                     painter = painterResource(image),
                     contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(34.dp)
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
             Spacer(Modifier.height(4.dp))
@@ -263,6 +295,14 @@ private fun QuickCard(
                 subtitle,
                 style = Txt.micro.copy(fontSize = 9.5.sp, lineHeight = 11.sp),
                 maxLines = 2
+            )
+        }
+        if (badge != null) {
+            Pill(
+                badge,
+                badgeBg,
+                badgeFg,
+                Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp)
             )
         }
     }
