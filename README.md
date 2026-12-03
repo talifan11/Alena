@@ -14,9 +14,9 @@ Kotlin + Jetpack Compose, без сторонних UI-библиотек.
 
 ## Версия
 
-`0.0.0-alpha`, versionCode 1. Тег релиза: `v0.0.0-alpha`.
+`0.0.1-alpha`, versionCode 2. Тег релиза: `v0.0.1-alpha`.
 
-APK: https://github.com/talifan11/Alena/releases/tag/v0.0.0-alpha
+APK: https://github.com/talifan11/Alena/releases/tag/v0.0.1-alpha
 
 ## Сборка
 
@@ -37,7 +37,7 @@ APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
 
 ```bash
 # поднять versionCode и versionName в app/build.gradle.kts
-git tag v0.0.1-alpha
+git tag v0.0.2-alpha
 git push origin v0.0.1-alpha
 ```
 

@@ -108,7 +108,7 @@ fun OnboardingScreen(state: AppState) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(296f / 207f)
+                .aspectRatio(4f / 3f)
                 .clip(RoundedCornerShape(20.dp))
         )
         Spacer(Modifier.height(14.dp))
@@ -191,7 +191,7 @@ fun HomeScreen(state: AppState) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(296f / 207f)
+                .aspectRatio(4f / 3f)
                 .clip(RoundedCornerShape(19.dp))
         )
         Spacer(Modifier.height(14.dp))
@@ -201,13 +201,13 @@ fun HomeScreen(state: AppState) {
             QuickCard(
                 "Задания",
                 "Домашняя работа",
-                R.drawable.quick_tasks,
+                R.drawable.ic_quick_tasks,
                 Modifier.weight(1f)
             ) { state.push(Screen.Tasks) }
             QuickCard(
                 "Викторина",
                 "Проверь себя",
-                R.drawable.quick_quiz,
+                R.drawable.ic_quick_quiz,
                 Modifier.weight(1f)
             ) { state.push(Screen.Quiz) }
         }
@@ -216,13 +216,13 @@ fun HomeScreen(state: AppState) {
             QuickCard(
                 "Материалы",
                 "Учебные материалы",
-                R.drawable.quick_materials,
+                R.drawable.ic_quick_materials,
                 Modifier.weight(1f)
             ) { state.push(Screen.Materials) }
             QuickCard(
                 "Спроси Сову",
                 "Получить ответ",
-                R.drawable.quick_chat,
+                R.drawable.ic_quick_chat,
                 Modifier.weight(1f)
             ) { state.root(Screen.Chat) }
         }
@@ -250,13 +250,21 @@ private fun QuickCard(
             radius = 18.dp,
             padding = PaddingValues(10.dp)
         ) {
-            Image(
-                painter = painterResource(image),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.height(48.dp).width(62.dp)
-            )
-            Spacer(Modifier.height(2.dp))
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFFFFF3DC)),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(image),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(34.dp)
+                )
+            }
+            Spacer(Modifier.height(4.dp))
             Text(
                 title,
                 style = Txt.body.copy(
