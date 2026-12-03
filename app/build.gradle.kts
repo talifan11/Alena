@@ -14,8 +14,8 @@ android {
         applicationId = "com.talifan11.sovenok"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.0.6-alpha"
+        versionCode = 8
+        versionName = "0.0.7-alpha"
     }
 
     signingConfigs {

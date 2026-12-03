@@ -178,131 +178,116 @@ fun HomeScreen(state: AppState) {
             title = "Учиться можно с\u00A0удовольствием!",
             buttonText = "Начать обучение"
         ) { state.push(Screen.Tasks) }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(20.dp))
         SectionHead("Разделы")
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickCard(
-                "Мои задания",
-                "От учителя и репетитора",
-                R.drawable.ic_section_tasks,
-                Modifier.weight(1f),
-                badge = "${Content.tasks.size} задания"
-            ) { state.push(Screen.Tasks) }
-            QuickCard(
-                "Работа над ошибками",
-                "Похожие задания",
-                R.drawable.ic_section_mistakes,
-                Modifier.weight(1f),
-                badge = "${Content.mistakeTopics.size} темы",
-                badgeBg = Paper.clayBg,
-                badgeFg = Color(0xFFA34E2E)
-            ) { state.push(Screen.Mistakes) }
-        }
+        SectionRow(
+            "Мои задания",
+            "От учителя и репетитора",
+            R.drawable.card_tasks,
+            "${Content.tasks.size} задания",
+            Paper.amber,
+            Color(0xFF8A5B12)
+        ) { state.push(Screen.Tasks) }
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickCard(
-                "Марафон",
-                "Зимний марафон",
-                R.drawable.ic_section_marathon,
-                Modifier.weight(1f),
-                badge = "Декабрь",
-                badgeBg = Paper.sage,
-                badgeFg = Paper.green
-            ) { state.push(Screen.Marathon) }
-            QuickCard(
-                "Справочник",
-                "Правила и материалы",
-                R.drawable.ic_section_reference,
-                Modifier.weight(1f),
-                badge = "${state.grade} класс",
-                badgeBg = Color(0xFFEFE7D6),
-                badgeFg = Color(0xFF6B5A43)
-            ) { state.push(Screen.Reference) }
-        }
+        SectionRow(
+            "Работа над ошибками",
+            "Похожие задания",
+            R.drawable.card_mistakes,
+            "${Content.mistakeTopics.size} темы",
+            Paper.clayBg,
+            Color(0xFFA34E2E)
+        ) { state.push(Screen.Mistakes) }
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickCard(
-                "Вопрос-ответ",
-                "Спроси Сову",
-                R.drawable.ic_section_qa,
-                Modifier.weight(1f),
-                badge = "Сова",
-                badgeBg = Paper.sage,
-                badgeFg = Paper.green
-            ) { state.root(Screen.Chat) }
-            QuickCard(
-                "Почемучка",
-                "Логика и почему",
-                R.drawable.ic_section_why,
-                Modifier.weight(1f),
-                badge = "Вопрос дня",
-                badgeBg = Paper.amber,
-                badgeFg = Color(0xFF8A5B12)
-            ) { state.push(Screen.Pochemuchka) }
-        }
+        SectionRow(
+            "Марафон",
+            "Зимний марафон",
+            R.drawable.card_marathon,
+            "Декабрь",
+            Paper.sage,
+            Paper.green
+        ) { state.push(Screen.Marathon) }
+        Spacer(Modifier.height(10.dp))
+        SectionRow(
+            "Справочник",
+            "Правила и материалы",
+            R.drawable.card_reference,
+            "${state.grade} класс",
+            Color(0xFFEFE7D6),
+            Color(0xFF6B5A43)
+        ) { state.push(Screen.Reference) }
+        Spacer(Modifier.height(10.dp))
+        SectionRow(
+            "Вопрос-ответ",
+            "Спроси Сову",
+            R.drawable.card_qa,
+            "Чат",
+            Paper.sage,
+            Paper.green
+        ) { state.root(Screen.Chat) }
+        Spacer(Modifier.height(10.dp))
+        SectionRow(
+            "Почемучка",
+            "Логика и почему",
+            R.drawable.card_why,
+            "Вопрос дня",
+            Paper.amber,
+            Color(0xFF8A5B12)
+        ) { state.push(Screen.Pochemuchka) }
         Spacer(Modifier.height(6.dp))
     }
 }
 
 @Composable
-private fun QuickCard(
+private fun SectionRow(
     title: String,
     subtitle: String,
     @DrawableRes image: Int,
+    badge: String,
+    badgeBg: Color,
+    badgeFg: Color,
     modifier: Modifier = Modifier,
-    badge: String? = null,
-    badgeBg: Color = Paper.amber,
-    badgeFg: Color = Color(0xFF8A5B12),
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     Box(
         modifier = modifier
-            .height(132.dp)
+            .fillMaxWidth()
+            .aspectRatio(1083f / 456f)
             .clip(shape)
             .clickable(onClick = onClick)
     ) {
-        PaperCard(
-            modifier = Modifier.fillMaxSize(),
-            radius = 18.dp,
-            padding = PaddingValues(10.dp)
+        Image(
+            painter = painterResource(image),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(0.56f)
+                .padding(start = 15.dp, end = 3.dp, top = 12.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(16.dp))
-            ) {
-                Image(
-                    painter = painterResource(image),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-            Spacer(Modifier.height(4.dp))
+            Pill(badge, badgeBg, badgeFg)
+            Spacer(Modifier.height(6.dp))
             Text(
                 title,
-                style = Txt.body.copy(
-                    fontWeight = FontWeight.Black,
-                    fontSize = 12.5.sp,
-                    lineHeight = 14.sp
-                ),
-                maxLines = 2
+                style = Txt.title.copy(fontSize = 17.sp, lineHeight = 20.sp),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
                 subtitle,
-                style = Txt.micro.copy(fontSize = 9.5.sp, lineHeight = 11.sp),
-                maxLines = 2
-            )
-        }
-        if (badge != null) {
-            Pill(
-                badge,
-                badgeBg,
-                badgeFg,
-                Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp)
+                style = Txt.small.copy(
+                    fontSize = 10.5.sp,
+                    lineHeight = 14.sp,
+                    color = Paper.ink2
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
