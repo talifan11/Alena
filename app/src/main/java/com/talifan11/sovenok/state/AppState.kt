@@ -43,6 +43,9 @@ class AppState(context: Context) {
     var bigFont by mutableStateOf(prefs.getBoolean("bigFont", false))
         private set
 
+    var tutorialSeen by mutableStateOf(prefs.getBoolean("tutorialSeen", false))
+        private set
+
     var reminders by mutableStateOf(prefs.getBoolean("reminders", true))
         private set
 
@@ -133,8 +136,18 @@ class AppState(context: Context) {
         prefs.edit().putBoolean("reminders", value).apply()
     }
 
+    fun markTutorialSeen() {
+        if (tutorialSeen) return
+        tutorialSeen = true
+        prefs.edit().putBoolean("tutorialSeen", true).apply()
+    }
+
     fun logout() {
-        prefs.edit().putBoolean("onboarded", false).apply()
+        tutorialSeen = false
+        prefs.edit()
+            .putBoolean("onboarded", false)
+            .putBoolean("tutorialSeen", false)
+            .apply()
         stack = listOf(Screen.Onboarding)
     }
 

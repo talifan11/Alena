@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
@@ -170,6 +171,8 @@ fun HomeScreen(state: AppState) {
             Spacer(Modifier.width(9.dp))
             Text("Совёнок", style = Txt.brand)
             Spacer(Modifier.weight(1f))
+            RoundBtn(Icons.Filled.Info, { state.push(Screen.Tutorial) })
+            Spacer(Modifier.width(4.dp))
             RoundBtn(Icons.Filled.Settings, { state.push(Screen.Settings) })
         }
         Spacer(Modifier.height(9.dp))
@@ -235,6 +238,54 @@ fun HomeScreen(state: AppState) {
             Color(0xFF8A5B12)
         ) { state.push(Screen.Pochemuchka) }
         Spacer(Modifier.height(6.dp))
+    }
+
+    var offer by remember { mutableStateOf(!state.tutorialSeen) }
+    if (offer) {
+        AlertDialog(
+            onDismissRequest = {
+                offer = false
+                state.markTutorialSeen()
+            },
+            containerColor = Paper.card,
+            shape = RoundedCornerShape(22.dp),
+            title = {
+                Text(
+                    "Показать, как всё устроено?",
+                    style = Txt.title.copy(fontSize = 20.sp)
+                )
+            },
+            text = {
+                Text(
+                    "Короткая экскурсия по разделам и демо-задания. Займёт минуту.",
+                    style = Txt.bodySoft.copy(lineHeight = 17.sp)
+                )
+            },
+            confirmButton = {
+                Text(
+                    "Показать",
+                    style = Txt.body.copy(fontWeight = FontWeight.Black, color = Paper.green),
+                    modifier = Modifier
+                        .clickable {
+                            offer = false
+                            state.push(Screen.Tutorial)
+                        }
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+            },
+            dismissButton = {
+                Text(
+                    "Я разберусь",
+                    style = Txt.body.copy(fontWeight = FontWeight.Bold, color = Paper.muted),
+                    modifier = Modifier
+                        .clickable {
+                            offer = false
+                            state.markTutorialSeen()
+                        }
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+            }
+        )
     }
 }
 

@@ -890,6 +890,21 @@ fun SettingsScreen(state: AppState) {
             Text("••••", style = Txt.micro.copy(fontSize = 10.sp, fontWeight = FontWeight.Black))
         }
         Spacer(Modifier.height(12.dp))
+        Text("ПОМОЩЬ", style = Txt.caps.copy(fontSize = 9.sp))
+        Spacer(Modifier.height(6.dp))
+        SettingRow(
+            title = "Как всё устроено",
+            subtitle = "экскурсия по разделам и демо",
+            onClick = { state.push(Screen.Tutorial) }
+        ) {
+            Icon(
+                Icons.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = Color(0xFFB3A48E),
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Spacer(Modifier.height(12.dp))
         Text("АККАУНТ", style = Txt.caps.copy(fontSize = 9.sp))
         Spacer(Modifier.height(6.dp))
         SettingRow("Профиль ребёнка", "имя, класс, аватар") {

@@ -2,6 +2,7 @@ package com.talifan11.sovenok.state
 
 sealed interface Screen {
     data object Onboarding : Screen
+    data object Tutorial : Screen
     data object Home : Screen
     data object Tasks : Screen
     data object Mistakes : Screen

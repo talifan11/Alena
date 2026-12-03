@@ -53,6 +53,7 @@ fun SovenokApp(state: AppState) {
                 ) { screen ->
                     when (screen) {
                         Screen.Onboarding -> OnboardingScreen(state)
+                        Screen.Tutorial -> TutorialScreen(state)
                         Screen.Home -> HomeScreen(state)
                         Screen.Tasks -> TasksScreen(state)
                         Screen.Mistakes -> MistakesScreen(state)
