@@ -291,8 +291,8 @@ fun HeroCard(
         Column(
             Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(0.60f)
-                .padding(start = 17.dp, end = 2.dp, top = 16.dp, bottom = 16.dp),
+                .fillMaxWidth(0.43f)
+                .padding(start = 16.dp, end = 2.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Text(
@@ -310,8 +310,8 @@ fun HeroCard(
                 title,
                 style = Txt.title.copy(
                     color = Color(0xFFFFFAF0),
-                    fontSize = 17.sp,
-                    lineHeight = 20.sp
+                    fontSize = 16.sp,
+                    lineHeight = 19.sp
                 ),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
@@ -351,28 +351,28 @@ private fun HeroButton(text: String, onClick: () -> Unit) {
         )
         Row(
             Modifier
-                .height(40.dp)
+                .height(38.dp)
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(Color(0xFFF9C64E), Color(0xFFEFAC28))))
                 .clickable(onClick = onClick)
-                .padding(start = 13.dp, end = 11.dp),
+                .padding(start = 10.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text,
                 style = Txt.small.copy(
                     fontWeight = FontWeight.Black,
-                    fontSize = 12.sp,
+                    fontSize = 11.5.sp,
                     color = Color(0xFF332317)
                 ),
                 maxLines = 1
             )
-            Spacer(Modifier.width(5.dp))
+            Spacer(Modifier.width(3.dp))
             Icon(
                 Icons.Filled.PlayArrow,
                 contentDescription = null,
                 tint = Color(0xFF332317),
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(13.dp)
             )
         }
     }

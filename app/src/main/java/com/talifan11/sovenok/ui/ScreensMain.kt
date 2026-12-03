@@ -105,7 +105,7 @@ fun OnboardingScreen(state: AppState) {
         HeroCard(
             kicker = "ЗНАКОМСТВО",
             title = "Привет! Я Сова",
-            subtitle = "Проверю домашку, объясню, если непонятно, и вовремя остановлю — без «ещё пять заданий»."
+            subtitle = "Помогу с домашкой, объясню непонятное и вовремя остановлю."
         )
         Spacer(Modifier.height(14.dp))
         Text("ТВОЙ КЛАСС", style = Txt.caps)
@@ -175,7 +175,7 @@ fun HomeScreen(state: AppState) {
         Spacer(Modifier.height(9.dp))
         HeroCard(
             kicker = "ПРИВЕТ, ${state.name.ifBlank { "ДРУГ" }.uppercase()}!",
-            title = "Учиться можно с удовольствием!",
+            title = "Учиться можно с\u00A0удовольствием!",
             buttonText = "Начать обучение"
         ) { state.push(Screen.Tasks) }
         Spacer(Modifier.height(14.dp))
