@@ -121,6 +121,58 @@ class AgentFlowTests(unittest.TestCase):
         )
         self.assertEqual(forbidden_send.status_code, 403)
 
+    def test_alpha_device_registration_isolated(self) -> None:
+        payload = {
+            "install_id": "device-test-0001",
+            "name": "Мила",
+            "grade": 2,
+            "invite_code": "sovenok-alpha",
+        }
+        created = self.client.post(
+            "/api/v1/auth/register", json=payload
+        )
+        self.assertEqual(created.status_code, 200, created.text)
+        account = created.json()
+        self.assertTrue(account["token"])
+        self.assertTrue(account["student_id"])
+
+        same = self.client.post("/api/v1/auth/register", json=payload)
+        self.assertEqual(same.status_code, 200, same.text)
+        self.assertEqual(same.json()["student_id"], account["student_id"])
+
+        headers = {"Authorization": f"Bearer {account['token']}"}
+        me = self.client.get("/api/v1/me", headers=headers)
+        self.assertEqual(me.status_code, 200, me.text)
+        self.assertEqual(me.json()["display_name"], "Мила")
+
+        session = self.client.post(
+            "/api/v1/sessions/chat", json={"grade": 2}, headers=headers
+        )
+        self.assertEqual(session.status_code, 200, session.text)
+        self.assertIn("Мила", session.json()["messages"][0]["content"])
+
+        other = self.client.post(
+            "/api/v1/auth/register",
+            json={
+                "install_id": "device-test-0002",
+                "name": "Друг",
+                "grade": 2,
+                "invite_code": "sovenok-alpha",
+            },
+        ).json()
+        other_headers = {"Authorization": f"Bearer {other['token']}"}
+        forbidden = self.client.get(
+            f"/api/v1/students/{account['student_id']}/memory",
+            headers=other_headers,
+        )
+        self.assertEqual(forbidden.status_code, 403)
+
+        wrong_code = self.client.post(
+            "/api/v1/auth/register",
+            json={**payload, "install_id": "device-test-0003", "invite_code": "nope"},
+        )
+        self.assertEqual(wrong_code.status_code, 403)
+
     def test_free_chat_session_answers(self) -> None:
         response = self.client.post(
             "/api/v1/sessions/chat", json={"grade": 2}, headers=self.child

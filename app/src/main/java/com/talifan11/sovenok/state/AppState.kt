@@ -14,6 +14,7 @@ import com.talifan11.sovenok.data.TaskContext
 import com.talifan11.sovenok.update.UpdateInfo
 import com.talifan11.sovenok.update.Updater
 import kotlinx.coroutines.CancellationException
+import java.util.UUID
 
 class AppState(context: Context) {
 
@@ -87,7 +88,12 @@ class AppState(context: Context) {
     private var helperSessionId: String? = null
     private var helperTaskId: String? = null
     private var chatSessionId: String? = null
-    private val agentClient = AgentClient()
+    private val installId: String = prefs.getString("installId", null)
+        ?: UUID.randomUUID().toString().also {
+            prefs.edit().putString("installId", it).apply()
+        }
+    private var agentToken: String? = prefs.getString("agentToken", null)
+    private var agentClient = AgentClient(token = agentToken.orEmpty())
 
     fun push(target: Screen) {
         stack = stack + target
@@ -209,6 +215,7 @@ class AppState(context: Context) {
         helperMessages.add(ChatMessage(clean, true))
         helperLoading = true
         try {
+            ensureAgentAccount()
             val sessionId = helperSessionId ?: run {
                 val session = agentClient.openHelper(task)
                 helperSessionId = session.id
@@ -251,6 +258,7 @@ class AppState(context: Context) {
         messages.add(ChatMessage(clean, true))
         chatLoading = true
         try {
+            ensureAgentAccount()
             val sessionId = chatSessionId ?: run {
                 val created = agentClient.openChat(grade)
                 chatSessionId = created
@@ -271,6 +279,23 @@ class AppState(context: Context) {
         } finally {
             chatLoading = false
         }
+    }
+
+    private suspend fun ensureAgentAccount() {
+        val existing = agentToken
+        if (!existing.isNullOrBlank()) {
+            agentClient.token = existing
+            return
+        }
+        val registered = agentClient.register(
+            installId = installId,
+            name = name,
+            grade = grade,
+            inviteCode = BuildConfig.AGENT_INVITE_CODE
+        )
+        agentToken = registered.token
+        agentClient.token = registered.token
+        prefs.edit().putString("agentToken", registered.token).apply()
     }
 
     private fun localChatReply(text: String): String {

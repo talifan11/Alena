@@ -25,6 +25,7 @@ class Settings:
     deepseek_model: str = "deepseek-chat"
     deepseek_timeout: float = 30.0
     seed_demo: bool = True
+    alpha_invite_code: str = "sovenok-alpha"
     max_messages_per_day: int = 40
     max_message_chars: int = 2000
 
@@ -59,6 +60,9 @@ class Settings:
             deepseek_model=model.strip(),
             deepseek_timeout=float(timeout),
             seed_demo=os.getenv("SOVENOK_SEED_DEMO", "1").strip() == "1",
+            alpha_invite_code=os.getenv(
+                "SOVENOK_ALPHA_INVITE_CODE", "sovenok-alpha"
+            ).strip(),
             max_messages_per_day=int(
                 os.getenv("SOVENOK_MAX_MESSAGES_PER_DAY", "40")
             ),

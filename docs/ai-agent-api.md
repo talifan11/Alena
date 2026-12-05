@@ -30,6 +30,7 @@ Authorization: Bearer <token>
 | Метод | Путь | Роль | Назначение |
 |---|---|---|---|
 | `GET` | `/health` | без auth | Статус, провайдер модели, demo-режим |
+| `POST` | `/api/v1/auth/register` | alpha-код | Создать/получить профиль устройства |
 | `GET` | `/api/v1/me` | любая | Текущий пользователь |
 | `GET` | `/api/v1/tasks/{task_id}` | по доступу | Задание без ключа ответа |
 | `POST` | `/api/v1/sessions` | ребёнок | Открыть/получить активную сессию по заданию |
@@ -46,6 +47,30 @@ Authorization: Bearer <token>
 | `GET` | `/api/v1/classes/{class_id}/students` | учитель класса | Ученики класса |
 
 `POST /sessions` принимает только `mode: "homework"`. Свободного чата в прототипе нет.
+
+## Alpha-регистрация устройства
+
+Публичный адрес alpha-API:
+
+```
+https://83-222-24-64.sslip.io/agent-api/api/v1
+```
+
+Приложение при первом обращении создаёт отдельный профиль:
+
+```bash
+curl -X POST https://83-222-24-64.sslip.io/agent-api/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"install_id":"uuid-устройства","name":"Алиса","grade":2,"invite_code":"sovenok-alpha"}'
+```
+
+Ответ:
+
+```json
+{"token":"...","student_id":"st_...","display_name":"Алиса"}
+```
+
+Токен хранится на телефоне и используется для всех запросов. Повторная регистрация с тем же `install_id` возвращает тот же профиль и токен. `invite_code` задаётся на сервере через `SOVENOK_ALPHA_INVITE_CODE`.
 
 ## Сценарий
 

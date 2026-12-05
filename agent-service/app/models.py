@@ -29,6 +29,19 @@ class ChatContext(BaseModel):
     grade: int = Field(default=2, ge=1, le=4)
 
 
+class RegisterRequest(BaseModel):
+    install_id: str = Field(min_length=8, max_length=80)
+    name: str = Field(min_length=1, max_length=40)
+    grade: int = Field(default=2, ge=1, le=4)
+    invite_code: str = Field(min_length=1, max_length=80)
+
+
+class RegisterResponse(BaseModel):
+    token: str
+    student_id: str
+    display_name: str
+
+
 class MessageCreate(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
 

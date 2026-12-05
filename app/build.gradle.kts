@@ -10,11 +10,15 @@ android {
 
     val keystorePath: String? = System.getenv("SOVENOK_KEYSTORE")
     val agentBaseUrl = (System.getenv("SOVENOK_AGENT_BASE_URL")
-        ?: "http://10.0.2.2:8080/api/v1")
+        ?: "https://83-222-24-64.sslip.io/agent-api/api/v1")
         .replace("\\", "\\\\")
         .replace("\"", "\\\"")
     val agentToken = (System.getenv("SOVENOK_AGENT_TOKEN")
-        ?: "demo-child-token")
+        ?: "")
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+    val agentInviteCode = (System.getenv("SOVENOK_AGENT_INVITE_CODE")
+        ?: "sovenok-alpha")
         .replace("\\", "\\\\")
         .replace("\"", "\\\"")
 
@@ -22,10 +26,11 @@ android {
         applicationId = "com.talifan11.sovenok"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.0.11-alpha"
+        versionCode = 13
+        versionName = "0.0.12-alpha"
         buildConfigField("String", "AGENT_BASE_URL", "\"$agentBaseUrl\"")
         buildConfigField("String", "AGENT_TOKEN", "\"$agentToken\"")
+        buildConfigField("String", "AGENT_INVITE_CODE", "\"$agentInviteCode\"")
     }
 
     signingConfigs {

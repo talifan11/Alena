@@ -1,10 +1,13 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response
+import secrets
 
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+
+from . import registration
 from . import serializers as ser
 from .agent import AgentService
-from .deps import get_current_user, get_service
+from .deps import get_current_user, get_db, get_service
 from .models import (
     AgentReply,
     ChatContext,
@@ -13,6 +16,8 @@ from .models import (
     MeOut,
     MemoryFactOut,
     ProfileOut,
+    RegisterRequest,
+    RegisterResponse,
     SafetyEventOut,
     SessionCreate,
     SessionListItem,
@@ -22,6 +27,28 @@ from .models import (
 )
 
 router = APIRouter()
+
+
+@router.post(
+    "/auth/register", response_model=RegisterResponse, tags=["auth"]
+)
+def register(
+    payload: RegisterRequest,
+    request: Request,
+    db=Depends(get_db),
+) -> dict:
+    expected = request.app.state.settings.alpha_invite_code
+    if not secrets.compare_digest(payload.invite_code, expected):
+        raise HTTPException(status_code=403, detail="Неверный alpha-код")
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Пустое имя")
+    return registration.register_device(
+        db,
+        install_id=payload.install_id,
+        name=name,
+        grade=payload.grade,
+    )
 
 
 @router.get("/me", response_model=MeOut, tags=["auth"])

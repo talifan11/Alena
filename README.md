@@ -4,9 +4,9 @@ Android-приложение для младших школьников и ка�
 
 ## Статус
 
-`0.0.11-alpha`, `versionCode 12`.
+`0.0.12-alpha`, `versionCode 13`.
 
-APK: https://github.com/talifan11/Alena/releases/tag/v0.0.11-alpha
+APK: https://github.com/talifan11/Alena/releases/tag/v0.0.12-alpha
 
 ## Что внутри
 
@@ -52,7 +52,7 @@ APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## AI-агент
 
-Локальный прототип: `agent-service/` на FastAPI + SQLite. Пока только синтетические данные; модель — Polza.ai (`deepseek/deepseek-v4-flash`), ключ подключается на сервере.
+Прототип: `agent-service/` на FastAPI + SQLite, публичный alpha-API на VPS. Каждое устройство регистрируется отдельно; модель — Polza.ai (`deepseek/deepseek-v4-flash`), ключ только на сервере.
 
 ```powershell
 cd agent-service

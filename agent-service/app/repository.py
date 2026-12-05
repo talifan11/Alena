@@ -19,6 +19,15 @@ def get_user(db: sqlite3.Connection, user_id: str) -> dict | None:
     return _one(row)
 
 
+def get_user_by_device_id(
+    db: sqlite3.Connection, device_id: str
+) -> dict | None:
+    row = db.execute(
+        "SELECT * FROM users WHERE device_id = ?", (device_id,)
+    ).fetchone()
+    return _one(row)
+
+
 def get_class(db: sqlite3.Connection, class_id: str) -> dict | None:
     row = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
     return _one(row)

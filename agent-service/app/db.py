@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS users (
     display_name TEXT NOT NULL,
     token TEXT NOT NULL UNIQUE,
     class_id TEXT,
-    child_id TEXT
+    child_id TEXT,
+    device_id TEXT
 );
 
 CREATE TABLE IF NOT EXISTS students (
@@ -135,10 +136,27 @@ def connect(path: str) -> sqlite3.Connection:
     return connection
 
 
+def _ensure_column(
+    connection: sqlite3.Connection, table: str, column: str, definition: str
+) -> None:
+    columns = {
+        row[1] for row in connection.execute(f"PRAGMA table_info({table})")
+    }
+    if column not in columns:
+        connection.execute(
+            f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
+        )
+
+
 def init_db(path: str) -> None:
     connection = connect(path)
     try:
         connection.executescript(SCHEMA)
+        _ensure_column(connection, "users", "device_id", "TEXT")
+        connection.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_device "
+            "ON users(device_id) WHERE device_id IS NOT NULL"
+        )
         connection.commit()
     finally:
         connection.close()

@@ -10,9 +10,35 @@ import java.net.URL
 
 class AgentClient(
     private val baseUrl: String = BuildConfig.AGENT_BASE_URL,
-    private val token: String = BuildConfig.AGENT_TOKEN
+    var token: String = BuildConfig.AGENT_TOKEN
 ) {
     data class HelperSession(val id: String, val welcome: String?)
+    data class Registration(
+        val token: String,
+        val studentId: String,
+        val displayName: String
+    )
+
+    suspend fun register(
+        installId: String,
+        name: String,
+        grade: Int,
+        inviteCode: String
+    ): Registration = withContext(Dispatchers.IO) {
+        val json = post(
+            "/auth/register",
+            JSONObject()
+                .put("install_id", installId)
+                .put("name", name)
+                .put("grade", grade)
+                .put("invite_code", inviteCode)
+        )
+        Registration(
+            token = json.getString("token"),
+            studentId = json.getString("student_id"),
+            displayName = json.getString("display_name")
+        )
+    }
 
     suspend fun openHelper(task: TaskContext): HelperSession = withContext(Dispatchers.IO) {
         val body = JSONObject()
@@ -50,7 +76,9 @@ class AgentClient(
             connectTimeout = 10_000
             readTimeout = 60_000
             doOutput = true
-            setRequestProperty("Authorization", "Bearer $token")
+            if (token.isNotBlank()) {
+                setRequestProperty("Authorization", "Bearer $token")
+            }
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
             setRequestProperty("Accept", "application/json")
         }
