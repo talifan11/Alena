@@ -204,6 +204,16 @@ class AgentFlowTests(unittest.TestCase):
         self.assertIn("Верно", solved["message"]["content"])
         self.assertIn("15", solved["message"]["content"])
 
+        self._send(session["id"], self.child, "4+4")
+        wrong = self._send(session["id"], self.child, "32")
+        self.assertIn("4 + 2 = 6", wrong["message"]["content"])
+        step = self._send(session["id"], self.child, "32")
+        self.assertIn("6 + 2", step["message"]["content"])
+        reveal = self._send(session["id"], self.child, "32")
+        self.assertIn("4 + 4 = 8", reveal["message"]["content"])
+        final = self._send(session["id"], self.child, "32")
+        self.assertIn("Правильный ответ — 8", final["message"]["content"])
+
         teacher_view = self.client.get(
             f"/api/v1/sessions/{session['id']}", headers=self.teacher
         )

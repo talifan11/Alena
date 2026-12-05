@@ -281,7 +281,9 @@ class AgentService:
             )
             current_math = socratic.parse_math(cleaned)
             pending_math = None
-            for item in reversed(prior):
+            pending_index = -1
+            for index in range(len(prior) - 1, -1, -1):
+                item = prior[index]
                 if item["role"] == "assistant":
                     if item["content"].startswith("Верно!"):
                         break
@@ -289,7 +291,18 @@ class AgentService:
                 parsed = socratic.parse_math(item["content"])
                 if parsed is not None and parsed.given is None:
                     pending_math = parsed
+                    pending_index = index
                     break
+
+            wrong_attempts = 0
+            if pending_index >= 0:
+                for item in prior[pending_index + 1:]:
+                    if (
+                        item["role"] == "assistant"
+                        and item["content"].startswith("Пока не то")
+                    ):
+                        wrong_attempts += 1
+
             number = socratic.parse_number(cleaned)
             local_answer: str | None = None
 
@@ -301,7 +314,11 @@ class AgentService:
                 else:
                     local_answer = socratic.math_start(current_math)
             elif number is not None and pending_math is not None:
-                local_answer = socratic.math_check(pending_math, number)
+                local_answer = socratic.math_check(
+                    pending_math,
+                    number,
+                    attempts=wrong_attempts,
+                )
             elif pending_math is not None and any(
                 phrase in normalize_text(cleaned)
                 for phrase in ("не знаю", "не понимаю", "не получается", "помоги")

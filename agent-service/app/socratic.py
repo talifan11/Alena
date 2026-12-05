@@ -129,63 +129,75 @@ def _math_scaffold(task: MathTask) -> str:
     a, b, operator = task.a, task.b, task.operator
     if operator == "+":
         if b <= 0:
-            return f"Прибавь к {a} число {b}."
+            return f"Прибавь к {a} число {b}. Сколько получилось?"
         if b == 1:
-            return f"Прибавь к {a} один."
+            return f"Прибавь к {a} один. Сколько получилось?"
         if b == 2:
-            return f"Прибавь к {a} один, потом ещё один."
+            return (
+                f"Сначала прибавь к {a} один: {a} + 1 = {a + 1}. "
+                "Потом ещё один. Сколько получилось?"
+            )
         return (
             f"Сначала прибавь к {a} два: {a} + 2 = {a + 2}. "
-            f"Потом добавь оставшиеся {b - 2}."
+            f"Теперь прибавь оставшиеся {b - 2}. Сколько получилось?"
         )
     if operator == "-":
         if b <= 0:
-            return f"Убери из {a} число {b}."
+            return f"Убери из {a} число {b}. Сколько получилось?"
         if b == 1:
-            return f"Отсчитай от {a} один назад."
-        return f"Начни с {a} и отсчитай {b} назад."
+            return f"Отсчитай от {a} один назад. Сколько получилось?"
+        if b == 2:
+            return (
+                f"Сначала убери один: {a} - 1 = {a - 1}. "
+                "Потом ещё один. Сколько получилось?"
+            )
+        return (
+            f"Сначала убери два: {a} - 2 = {a - 2}. "
+            f"Теперь оставшиеся {b - 2}. Сколько получилось?"
+        )
     if operator == "*":
-        return f"Замени умножение сложением: {a} повтори {b} раз, потом сложи."
-    return f"Подумай, сколько раз {b} помещается в {a}."
+        return (
+            f"Замени умножение сложением: {a} повтори {b} раз, "
+            "потом сложи. Сколько получилось?"
+        )
+    return f"Сколько раз {b} помещается в {a}? Подсказка: {b} × ? = {a}."
+
+
+def _math_step_question(task: MathTask) -> str:
+    a, b, operator = task.a, task.b, task.operator
+    if operator == "+" and b > 2:
+        return f"Считаем дальше: {a + 2} + {b - 2}. Сколько получилось?"
+    if operator == "-" and b > 2:
+        return f"Считаем дальше: {a - 2} - {b - 2}. Сколько получилось?"
+    if operator == "+" and b == 2:
+        return f"Считаем дальше: {a} + 1. Сколько получилось?"
+    if operator == "-" and b == 2:
+        return f"Считаем дальше: {a} - 1. Сколько получилось?"
+    return _math_scaffold(task)
 
 
 def math_check(
     task: MathTask,
     attempt: int | float,
     attempts: int = 0,
-    previous: int | float | None = None,
 ) -> str:
     if abs(float(attempt) - float(task.result)) < 1e-9:
         return f"Верно! {task.a} {task.operator} {task.b} = {task.result}."
-    if previous is not None and abs(float(previous) - float(attempt)) < 1e-9:
-        if attempts >= 3:
-            word = (
-                "предмета"
-                if task.a % 10 in (2, 3, 4) and task.a % 100 not in (12, 13, 14)
-                else "предметов"
-            )
-            return (
-                f"Пока не то. Давай без угадывания: возьми {task.a} {word} "
-                f"и добавь ещё {task.b}. Пересчитай и напиши."
-            )
-        if attempts >= 2:
-            return (
-                f"Пока не то. {attempt} не подходит. "
-                f"Посчитай на пальцах: {task.a} и ещё {task.b}. Напиши, что вышло."
-            )
-        if task.result < 10:
-            return (
-                f"Пока не то. Ты уже писал {attempt}. "
-                f"{task.a} {task.operator} {task.b} меньше десяти — "
-                "попробуй число от 0 до 9."
-            )
+    if attempts >= 3:
         return (
-            f"Пока не то. Ты уже писал {attempt}. "
-            "Это другое число, попробуй ещё."
+            f"Правильный ответ — {task.result}. "
+            f"Напиши {task.result}, чтобы закрыть пример."
         )
+    if attempts == 2:
+        return (
+            f"Пока не то. Смотри: {task.a} {task.operator} {task.b} = "
+            f"{task.result}. Напиши {task.result}, и проверим."
+        )
+    if attempts == 1:
+        return f"Пока не то. {_math_step_question(task)}"
     return (
-        f"Пока не то. {task.a} {task.operator} {task.b}: "
-        f"{_math_scaffold(task)} Напиши, что получилось."
+        f"Пока не то. {task.a} {task.operator} {task.b}. "
+        f"{_math_scaffold(task)}"
     )
 
 
