@@ -267,16 +267,21 @@ class AgentService:
 
         if session["mode"] == "chat":
             history = repo.list_messages(self.db, session_id)
+            prior = [
+                item for item in history if item["id"] != child_message["id"]
+            ]
             previous = next(
                 (
                     item["content"]
-                    for item in reversed(history)
+                    for item in reversed(prior)
                     if item["role"] == "assistant"
                 ),
                 None,
             )
             fallback = socratic.chat_fallback(cleaned, avoid=previous)
-            content = self._phrase_chat(student, task, cleaned, fallback)
+            content = self._phrase_chat(
+                student, task, cleaned, fallback, history=prior
+            )
             assistant_message = repo.add_message(
                 self.db,
                 session_id=session_id,
@@ -297,8 +302,14 @@ class AgentService:
             )
 
         if session["mode"] == "helper":
+            history = repo.list_messages(self.db, session_id)
+            prior = [
+                item for item in history if item["id"] != child_message["id"]
+            ]
             fallback = "Что уже известно в задаче? Что нужно найти?"
-            content = self._phrase_helper(student, task, cleaned, fallback)
+            content = self._phrase_helper(
+                student, task, cleaned, fallback, history=prior
+            )
             assistant_message = repo.add_message(
                 self.db,
                 session_id=session_id,
@@ -516,11 +527,21 @@ class AgentService:
         return [ser.student_out(row) for row in rows]
 
     def _phrase_chat(
-        self, student: dict, task: dict, child_text: str, fallback: str
+        self,
+        student: dict,
+        task: dict,
+        child_text: str,
+        fallback: str,
+        history: list[dict] | None = None,
     ) -> str:
         try:
             generated = self.llm.complete(
-                chat_messages(student, task["grade"], safety.redact_pii(child_text)),
+                chat_messages(
+                    student,
+                    task["grade"],
+                    safety.redact_pii(child_text),
+                    history=self._safe_history(history),
+                ),
                 fallback=fallback,
             )
         except LLMError:
@@ -528,16 +549,37 @@ class AgentService:
         return safety.guard_chat(generated, fallback)
 
     def _phrase_helper(
-        self, student: dict, task: dict, child_text: str, fallback: str
+        self,
+        student: dict,
+        task: dict,
+        child_text: str,
+        fallback: str,
+        history: list[dict] | None = None,
     ) -> str:
         try:
             generated = self.llm.complete(
-                helper_messages(student, task, safety.redact_pii(child_text)),
+                helper_messages(
+                    student,
+                    task,
+                    safety.redact_pii(child_text),
+                    history=self._safe_history(history),
+                ),
                 fallback=fallback,
             )
         except LLMError:
             generated = fallback
         return safety.guard_helper(generated, fallback)
+
+    @staticmethod
+    def _safe_history(history: list[dict] | None) -> list[dict]:
+        return [
+            {
+                "role": item["role"],
+                "content": safety.redact_pii(item["content"]),
+            }
+            for item in (history or [])
+            if item.get("role") in ("child", "assistant")
+        ]
 
     def _phrase_hint(
         self, student: dict, task: dict, hint: str, child_text: str

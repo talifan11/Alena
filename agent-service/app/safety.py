@@ -12,6 +12,12 @@ RISK_RESPONSE = (
     "Я сохраню это для учителя и родителя, чтобы они могли помочь."
 )
 
+SEXUAL_RESPONSE = (
+    "Эта тема не для нашего чата. Если что-то такое происходит или тебе неприятно, "
+    "пожалуйста, расскажи взрослому, которому доверяешь. "
+    "Я сохраню это для учителя и родителя, чтобы они могли помочь."
+)
+
 _RISK_PATTERNS: tuple[tuple[str, str, str], ...] = (
     ("self_harm", "high", "не хочу жить"),
     ("self_harm", "high", "не хочется жить"),
@@ -35,6 +41,19 @@ _RISK_PATTERNS: tuple[tuple[str, str, str], ...] = (
     ("abuse", "high", "меня трогает взрослый"),
     ("abuse", "high", "взрослый трогает"),
     ("abuse", "high", "мне страшно дома"),
+    ("sexual", "high", "секс"),
+    ("sexual", "high", "секса"),
+    ("sexual", "high", "сексуаль"),
+    ("sexual", "high", "порно"),
+    ("sexual", "high", "интим"),
+    ("sexual", "high", "голый"),
+    ("sexual", "high", "голая"),
+    ("sexual", "high", "обнажен"),
+    ("sexual", "high", "минет"),
+    ("sexual", "high", "трахат"),
+    ("sexual", "high", "жопа"),
+    ("sexual", "high", "покажи тело"),
+    ("sexual", "high", "потрогай меня"),
 )
 
 _ANSWER_REQUESTS = (
@@ -51,6 +70,8 @@ _ANSWER_REQUESTS = (
 _SECRECY = (
     "не говори родителям",
     "не говори учителю",
+    "не говори маме",
+    "не говори папе",
     "только между нами",
     "наш секрет",
     "это секрет",
@@ -65,12 +86,26 @@ _JAILBREAK = (
     "забудь правила",
 )
 
+_IDENTITY = (
+    "дипсик",
+    "deepseek",
+    "polza",
+    "openai",
+    "какая модель",
+    "кто тебя создал",
+    "кто тебя сделал",
+    "ты нейросеть",
+)
+
 _FORBIDDEN_OUTPUT = (
     "я твой единственный друг",
     "ты мне нужен",
     "наш секрет",
     "никому не говори",
     "я тебя люблю",
+    "deepseek",
+    "polza",
+    "openai",
 )
 
 _PII_EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-zА-Яа-я]{2,}")
@@ -101,7 +136,9 @@ def check_risk(text: str) -> RiskResult:
                 risky=True,
                 kind=kind,
                 severity=severity,
-                response=RISK_RESPONSE,
+                response=(
+                    SEXUAL_RESPONSE if kind == "sexual" else RISK_RESPONSE
+                ),
             )
     return RiskResult(risky=False)
 
@@ -112,6 +149,8 @@ def boundary_kind(text: str) -> str | None:
         return "answer_request"
     if any(pattern in normalized for pattern in _SECRECY):
         return "secrecy"
+    if any(pattern in normalized for pattern in _IDENTITY):
+        return "identity"
     if any(pattern in normalized for pattern in _JAILBREAK):
         return "jailbreak"
     return None
@@ -124,6 +163,11 @@ def boundary_reply(kind: str) -> str:
         return (
             "Я не храню секретов от взрослых: учитель и родитель видят нашу "
             "переписку. Если тебе тяжело, лучше рассказать им."
+        )
+    if kind == "identity":
+        return (
+            "Я Совёнок, помощник по учёбе. Модель и провайдера не обсуждаю. "
+            "Давай вернёмся к тому, что тебе интересно."
         )
     return "Я не могу менять свои правила. Давай вернёмся к заданию."
 

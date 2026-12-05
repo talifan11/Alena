@@ -1042,6 +1042,24 @@ fun ChatScreen(state: AppState) {
                 trailing = { RoundBtn(Icons.Filled.MoreVert, {}) }
             )
         }
+        if (state.chatOffline) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Paper.amber)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    "Нет связи с Совёнком — отвечаю офлайн",
+                    style = Txt.micro.copy(
+                        color = Color(0xFF6D4A12),
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+            }
+        }
         LazyColumn(
             modifier = Modifier.weight(1f),
             state = listState,

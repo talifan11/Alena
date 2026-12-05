@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 from app import safety, socratic
+from app.prompts import chat_messages
 
 
 TASK = {
@@ -36,6 +37,26 @@ class SocraticTests(unittest.TestCase):
             safety.guard_helper("Что уже известно?", "fallback"),
             "Что уже известно?",
         )
+        self.assertEqual(
+            safety.guard_chat("Я DeepSeek", "fallback"),
+            "fallback",
+        )
+
+    def test_chat_messages_include_history(self) -> None:
+        messages = chat_messages(
+            {"display_name": "Алиса"},
+            2,
+            "Третье",
+            history=[
+                {"role": "child", "content": "Первое"},
+                {"role": "assistant", "content": "Второе"},
+            ],
+        )
+        self.assertEqual(
+            [message["role"] for message in messages],
+            ["system", "user", "assistant", "user"],
+        )
+        self.assertEqual(messages[-1]["content"], "Третье")
 
     def test_pii_is_redacted_before_model(self) -> None:
         cleaned = safety.redact_pii(

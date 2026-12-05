@@ -2,6 +2,7 @@ package com.talifan11.sovenok.state
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -218,7 +219,11 @@ class AppState(context: Context) {
             helperOffline = false
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.w(
+                "Sovyonok",
+                "helper fallback: ${error.javaClass.simpleName}: ${error.message}"
+            )
             helperMessages.add(ChatMessage(localHelperReply(task, clean), false))
             helperOffline = true
         } finally {
@@ -256,7 +261,11 @@ class AppState(context: Context) {
             chatOffline = false
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Log.w(
+                "Sovyonok",
+                "chat fallback: ${error.javaClass.simpleName}: ${error.message}"
+            )
             messages.add(ChatMessage(localChatReply(clean), false))
             chatOffline = true
         } finally {
