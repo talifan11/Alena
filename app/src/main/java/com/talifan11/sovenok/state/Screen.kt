@@ -9,7 +9,7 @@ sealed interface Screen {
     data object Marathon : Screen
     data object Reference : Screen
     data object Pochemuchka : Screen
-    data object Lesson : Screen
+    data class Lesson(val taskId: Int = 1) : Screen
     data object Quiz : Screen
     data class QuizResult(val score: Int, val total: Int) : Screen
     data object Materials : Screen

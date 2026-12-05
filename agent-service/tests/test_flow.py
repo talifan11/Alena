@@ -193,7 +193,12 @@ class AgentFlowTests(unittest.TestCase):
         )
 
         math = self._send(session["id"], self.child, "5+10")
-        self.assertIn("15", math["message"]["content"])
+        self.assertNotIn("15", math["message"]["content"])
+        self.assertIn("Напиши", math["message"]["content"])
+
+        solved = self._send(session["id"], self.child, "15")
+        self.assertIn("Верно", solved["message"]["content"])
+        self.assertIn("15", solved["message"]["content"])
 
         teacher_view = self.client.get(
             f"/api/v1/sessions/{session['id']}", headers=self.teacher

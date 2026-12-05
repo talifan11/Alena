@@ -14,6 +14,7 @@ from . import socratic
 from .config import Settings
 from .llm import LLMClient, LLMError
 from .prompts import chat_messages, helper_messages, hint_messages
+from .utils import normalize_text
 
 
 class AgentService:
@@ -278,7 +279,38 @@ class AgentService:
                 ),
                 None,
             )
-            local_answer = socratic.simple_math_answer(cleaned)
+            current_math = socratic.parse_math(cleaned)
+            last_child = next(
+                (
+                    item
+                    for item in reversed(prior)
+                    if item["role"] == "child"
+                ),
+                None,
+            )
+            pending_math = (
+                socratic.parse_math(last_child["content"])
+                if last_child is not None
+                else None
+            )
+            number = socratic.parse_number(cleaned)
+            local_answer: str | None = None
+
+            if current_math is not None:
+                if current_math.given is not None:
+                    local_answer = socratic.math_check(
+                        current_math, current_math.given
+                    )
+                else:
+                    local_answer = socratic.math_start(current_math)
+            elif number is not None and pending_math is not None:
+                local_answer = socratic.math_check(pending_math, number)
+            elif pending_math is not None and any(
+                phrase in normalize_text(cleaned)
+                for phrase in ("не знаю", "не понимаю", "не получается", "помоги")
+            ):
+                local_answer = socratic.math_hint(pending_math)
+
             if local_answer is not None:
                 content = local_answer
             else:

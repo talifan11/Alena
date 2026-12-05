@@ -42,15 +42,25 @@ class SocraticTests(unittest.TestCase):
             "fallback",
         )
 
-    def test_simple_math_answer(self) -> None:
-        self.assertEqual(socratic.simple_math_answer("5+10"), "5 + 10 = 15")
-        self.assertEqual(
-            socratic.simple_math_answer("сколько будет 5 + 10?"),
-            "5 + 10 = 15",
-        )
+    def test_math_trainer_steps(self) -> None:
+        task = socratic.parse_math("сколько будет 5 + 10?")
+        self.assertIsNotNone(task)
+        assert task is not None
+        self.assertEqual(task.result, 15)
+
+        start = socratic.math_start(task)
+        self.assertIn("5 + 10", start)
+        self.assertNotIn("15", start)
+        self.assertIn("Напиши", start)
+
+        self.assertIn("Верно", socratic.math_check(task, 15))
+        self.assertNotIn("15", socratic.math_check(task, 12))
+        self.assertIn("Напиши", socratic.math_hint(task))
+
         self.assertIsNone(
-            socratic.simple_math_answer("у меня 5 яблок и 10 груш")
+            socratic.parse_math("у меня 5 яблок и 10 груш")
         )
+        self.assertIsNotNone(socratic.parse_math("реши 7 × 8"))
 
     def test_chat_messages_include_history(self) -> None:
         messages = chat_messages(

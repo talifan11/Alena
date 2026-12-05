@@ -395,7 +395,7 @@ fun TasksScreen(state: AppState) {
         Content.tasks
             .filter { statuses[filter] == null || it.status == statuses[filter] }
             .forEach { task ->
-                TaskRow(task) { state.push(Screen.Lesson) }
+                TaskRow(task) { state.push(Screen.Lesson(task.id)) }
                 Spacer(Modifier.height(8.dp))
             }
         Spacer(Modifier.height(3.dp))
@@ -479,14 +479,71 @@ private fun MotivationCard() {
 }
 
 @Composable
-fun LessonScreen(state: AppState) {
+private fun TopicLessonScreen(state: AppState, taskId: Int) {
+    val task = Content.tasks.firstOrNull { it.id == taskId } ?: return
+    val prompt = when (task.id) {
+        2 -> "Прочитай сказку про лес. Кто главный герой и что с ним случилось?"
+        else -> "Назови времена года по порядку. Чем осень отличается от лета?"
+    }
+    val taskContext = remember(task.id, state.grade) {
+        TaskContext(
+            id = "lesson-${task.id}",
+            title = task.topic,
+            subject = task.subject,
+            prompt = prompt,
+            grade = state.grade,
+            hint = null
+        )
+    }
+    LaunchedEffect(taskContext.id) { state.setTaskContext(taskContext) }
+    DisposableEffect(taskContext.id) {
+        onDispose { state.clearActiveTask(taskContext.id) }
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp)
+    ) {
+        TopBar(
+            title = task.topic,
+            onBack = { state.back() },
+            trailing = { StatusPill(task.status) }
+        )
+        Spacer(Modifier.height(16.dp))
+        PaperCard(Modifier.fillMaxWidth(), padding = PaddingValues(14.dp)) {
+            Text("ЗАДАНИЕ", style = Txt.caps)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                prompt,
+                style = Txt.body.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 18.sp)
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "Разбор этого задания появится в следующем обновлении. Пока можно обсудить тему с Совёнком.",
+            style = Txt.small.copy(color = Paper.ink2, lineHeight = 16.sp)
+        )
+        Spacer(Modifier.height(14.dp))
+        PrimaryButton("Спросить Совёнка") { state.openHelper() }
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+@Composable
+fun LessonScreen(state: AppState, taskId: Int = 1) {
+    if (taskId != 1) {
+        TopicLessonScreen(state, taskId)
+        return
+    }
     var answer by remember { mutableStateOf("") }
     var hint by remember { mutableStateOf(false) }
     var solved by remember { mutableStateOf(false) }
     val taskContext = remember {
         TaskContext(
             id = "lesson-addition",
-            title = "Сложение",
+            title = "Сложение и вычитание",
             subject = "Математика",
             prompt = "У Алисы было 7 яблок. Мама дала ещё 5. Сколько яблок стало?",
             grade = state.grade,
@@ -505,7 +562,7 @@ fun LessonScreen(state: AppState) {
             .padding(horizontal = 16.dp)
     ) {
         TopBar(
-            title = "Сложение",
+            title = "Сложение и вычитание",
             onBack = { state.back() },
             trailing = { Pill("3 / 8", Color(0xFFF2E8D6), Color(0xFF7B6A55)) }
         )

@@ -14,6 +14,8 @@ import com.talifan11.sovenok.data.TaskContext
 import com.talifan11.sovenok.update.UpdateInfo
 import com.talifan11.sovenok.update.Updater
 import kotlinx.coroutines.CancellationException
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.UUID
 
 class AppState(context: Context) {
@@ -66,8 +68,20 @@ class AppState(context: Context) {
     }
 
     val messages = mutableStateListOf<ChatMessage>().apply {
-        add(ChatMessage("Привет! Я Сова. Спрашивай про домашку — разберём по шагам.", false))
-        add(ChatMessage("Например: «Как решить 7 + 5?»", false))
+        val saved = prefs.getString("chatMessages", null)
+        if (saved != null) {
+            runCatching {
+                val array = JSONArray(saved)
+                for (index in 0 until array.length()) {
+                    val item = array.getJSONObject(index)
+                    add(ChatMessage(item.getString("text"), item.getBoolean("fromUser")))
+                }
+            }.onFailure { clear() }
+        }
+        if (isEmpty()) {
+            add(ChatMessage("Привет! Я Сова. Спрашивай про домашку — разберём по шагам.", false))
+            add(ChatMessage("Например: «Как решить 7 + 5?»", false))
+        }
     }
 
     var activeTask by mutableStateOf<TaskContext?>(null)
@@ -87,7 +101,11 @@ class AppState(context: Context) {
 
     private var helperSessionId: String? = null
     private var helperTaskId: String? = null
-    private var chatSessionId: String? = null
+    private var chatSessionId: String? = prefs.getString("chatSessionId", null)
+        set(value) {
+            field = value
+            prefs.edit().putString("chatSessionId", value).apply()
+        }
     private val installId: String = prefs.getString("installId", null)
         ?: UUID.randomUUID().toString().also {
             prefs.edit().putString("installId", it).apply()
@@ -256,6 +274,7 @@ class AppState(context: Context) {
         val clean = text.trim()
         if (clean.isEmpty() || chatLoading) return
         messages.add(ChatMessage(clean, true))
+        saveChat()
         chatLoading = true
         try {
             ensureAgentAccount()
@@ -266,6 +285,7 @@ class AppState(context: Context) {
             }
             val reply = agentClient.send(sessionId, clean)
             messages.add(ChatMessage(reply, false))
+            saveChat()
             chatOffline = false
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -275,6 +295,7 @@ class AppState(context: Context) {
                 "chat fallback: ${error.javaClass.simpleName}: ${error.message}"
             )
             messages.add(ChatMessage(localChatReply(clean), false))
+            saveChat()
             chatOffline = true
         } finally {
             chatLoading = false
@@ -296,6 +317,28 @@ class AppState(context: Context) {
         agentToken = registered.token
         agentClient.token = registered.token
         prefs.edit().putString("agentToken", registered.token).apply()
+    }
+
+    private fun addChatGreeting() {
+        messages.add(
+            ChatMessage(
+                "Привет! Я Сова. Спрашивай про домашку — разберём по шагам.",
+                false
+            )
+        )
+        messages.add(ChatMessage("Например: «Как решить 7 + 5?»", false))
+    }
+
+    private fun saveChat() {
+        val array = JSONArray()
+        messages.takeLast(100).forEach { message ->
+            array.put(
+                JSONObject()
+                    .put("text", message.text)
+                    .put("fromUser", message.fromUser)
+            )
+        }
+        prefs.edit().putString("chatMessages", array.toString()).apply()
     }
 
     private fun localChatReply(text: String): String {
@@ -332,6 +375,9 @@ class AppState(context: Context) {
     fun logout() {
         tutorialSeen = false
         chatSessionId = null
+        messages.clear()
+        addChatGreeting()
+        saveChat()
         prefs.edit()
             .putBoolean("onboarded", false)
             .putBoolean("tutorialSeen", false)

@@ -342,15 +342,15 @@ fun DayScreen(state: AppState) {
         SectionHead("Сегодня", "40 минут")
         Spacer(Modifier.height(7.dp))
         TimelineRow("09:00", "Математика", "Сложение до 20 · 8 заданий", "Готово", 0) {
-            state.push(Screen.Lesson)
+            state.push(Screen.Lesson())
         }
         Spacer(Modifier.height(7.dp))
         TimelineRow("15:30", "Чтение", "Сказка про лес · глава 2", "Сейчас", 1) {
-            state.push(Screen.Lesson)
+            state.push(Screen.Lesson())
         }
         Spacer(Modifier.height(7.dp))
         TimelineRow("18:00", "Окружающий мир", "Времена года · 5 заданий", "Дальше", 2) {
-            state.push(Screen.Lesson)
+            state.push(Screen.Lesson())
         }
         Spacer(Modifier.height(9.dp))
         Row(

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass
 
 from .utils import normalize_answer, normalize_text
 
@@ -52,29 +53,107 @@ def welcome(student: dict, task: dict) -> str:
     )
 
 
-def simple_math_answer(text: str) -> str | None:
+@dataclass(frozen=True)
+class MathTask:
+    a: int
+    operator: str
+    b: int
+    result: int | float
+    given: int | float | None = None
+
+
+def _number(value: str) -> int | float:
+    parsed = float(value.replace(",", "."))
+    return int(parsed) if parsed.is_integer() else parsed
+
+
+def parse_number(text: str) -> int | float | None:
     normalized = normalize_text(text).replace(",", ".")
+    match = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*", normalized)
+    return _number(match.group(1)) if match else None
+
+
+def parse_math(text: str) -> MathTask | None:
+    normalized = normalize_text(text).replace(",", ".")
+    for source, target in (("×", "*"), ("÷", "/"), ("−", "-"), ("–", "-")):
+        normalized = normalized.replace(source, target)
     match = re.fullmatch(
-        r"\s*(?:сколько\s+будет\s+)?(-?\d+)\s*([+\-*/])\s*(-?\d+)\s*\??\s*",
+        r"\s*(?:(?:сколько\s+(?:будет|получится)|посчитай|вычисли|реши)\s*)?"
+        r"(-?\d+)\s*([+\-*/])\s*(-?\d+)"
+        r"(?:\s*=\s*(-?\d+(?:\.\d+)?))?\s*\??\s*",
         normalized,
     )
     if match is None:
         return None
-    left, operator, right = match.groups()
+    left, operator, right, given = match.groups()
     a, b = int(left), int(right)
     if operator == "+":
-        result = a + b
+        result: int | float = a + b
     elif operator == "-":
         result = a - b
     elif operator == "*":
         result = a * b
     elif b == 0:
-        return "На ноль делить нельзя. Давай попробуем другой пример."
+        return None
     else:
         result = a / b
     if isinstance(result, float) and result.is_integer():
         result = int(result)
-    return f"{a} {operator} {b} = {result}"
+    return MathTask(
+        a=a,
+        operator=operator,
+        b=b,
+        result=result,
+        given=_number(given) if given is not None else None,
+    )
+
+
+def math_start(task: MathTask) -> str:
+    if task.operator == "+":
+        step = f"Начни с {task.a} и прибавь {task.b}."
+    elif task.operator == "-":
+        step = f"Начни с {task.a} и убери {task.b}."
+    elif task.operator == "*":
+        step = (
+            f"Замени умножение сложением: {task.a} повтори {task.b} раз."
+        )
+    else:
+        step = f"Подумай, сколько раз {task.b} помещается в {task.a}."
+    return (
+        f"Давай вместе: {task.a} {task.operator} {task.b}. {step} "
+        "Напиши, сколько получилось, — я проверю."
+    )
+
+
+def math_check(task: MathTask, attempt: int | float) -> str:
+    if abs(float(attempt) - float(task.result)) < 1e-9:
+        return f"Верно! {task.a} {task.operator} {task.b} = {task.result}."
+    return (
+        f"Пока не то. {task.a} {task.operator} {task.b}: "
+        "попробуй ещё раз, я рядом и проверю."
+    )
+
+
+def math_hint(task: MathTask) -> str:
+    if task.operator == "+":
+        return (
+            f"Добери {task.a} до десяти, а потом прибавь остаток. "
+            "Напиши, что получилось, — проверю."
+        )
+    if task.operator == "-":
+        return (
+            f"Сначала убери столько, чтобы получилось десять, "
+            f"а потом остаток. Напиши ответ, — проверю."
+        )
+    if task.operator == "*":
+        return (
+            f"Сложи {task.b} одинаковых чисел по {task.a}. "
+            "Напиши, что получилось, — проверю."
+        )
+    return (
+        f"Вспомни таблицу умножения: {task.a} — это сколько раз по {task.b}? "
+        "Напиши свой вариант, — проверю."
+    )
 
 
 def chat_fallback(text: str, avoid: str | None = None) -> str:

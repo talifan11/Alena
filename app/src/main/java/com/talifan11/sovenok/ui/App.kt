@@ -63,7 +63,7 @@ fun SovenokApp(state: AppState) {
                         Screen.Marathon -> MarathonScreen(state)
                         Screen.Reference -> ReferenceScreen(state)
                         Screen.Pochemuchka -> PochemuchkaScreen(state)
-                        Screen.Lesson -> LessonScreen(state)
+                        is Screen.Lesson -> LessonScreen(state, screen.taskId)
                         Screen.Quiz -> QuizScreen(state)
                         is Screen.QuizResult -> QuizResultScreen(state, screen.score, screen.total)
                         Screen.Materials -> MaterialsScreen(state)
