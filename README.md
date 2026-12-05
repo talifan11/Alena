@@ -4,9 +4,9 @@ Android-приложение для младших школьников и ка�
 
 ## Статус
 
-`0.0.14-alpha`, `versionCode 15`.
+`0.0.15-alpha`, `versionCode 16`.
 
-APK: https://github.com/talifan11/Alena/releases/tag/v0.0.14-alpha
+APK: https://github.com/talifan11/Alena/releases/tag/v0.0.15-alpha
 
 ## Что внутри
 

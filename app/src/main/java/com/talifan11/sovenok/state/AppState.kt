@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.talifan11.sovenok.BuildConfig
 import com.talifan11.sovenok.data.AgentClient
+import com.talifan11.sovenok.data.AgentLimitException
 import com.talifan11.sovenok.data.TaskContext
 import com.talifan11.sovenok.update.UpdateInfo
 import com.talifan11.sovenok.update.Updater
@@ -244,6 +245,15 @@ class AppState(context: Context) {
             helperOffline = false
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (limit: AgentLimitException) {
+            Log.w("Sovyonok", "helper limit reached")
+            helperMessages.add(
+                ChatMessage(
+                    "На сегодня лимит сообщений закончился. Давай продолжим завтра.",
+                    false
+                )
+            )
+            helperOffline = false
         } catch (error: Exception) {
             Log.w(
                 "Sovyonok",
@@ -291,6 +301,16 @@ class AppState(context: Context) {
             chatOffline = false
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (limit: AgentLimitException) {
+            Log.w("Sovyonok", "chat limit reached")
+            messages.add(
+                ChatMessage(
+                    "На сегодня лимит сообщений закончился. Давай продолжим завтра.",
+                    false
+                )
+            )
+            saveChat()
+            chatOffline = false
         } catch (error: Exception) {
             Log.w(
                 "Sovyonok",

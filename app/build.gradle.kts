@@ -26,8 +26,8 @@ android {
         applicationId = "com.talifan11.sovenok"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "0.0.14-alpha"
+        versionCode = 16
+        versionName = "0.0.15-alpha"
         buildConfigField("String", "AGENT_BASE_URL", "\"$agentBaseUrl\"")
         buildConfigField("String", "AGENT_TOKEN", "\"$agentToken\"")
         buildConfigField("String", "AGENT_INVITE_CODE", "\"$agentInviteCode\"")

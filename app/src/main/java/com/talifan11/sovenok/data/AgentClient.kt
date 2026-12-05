@@ -8,6 +8,8 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
+class AgentLimitException(message: String) : IOException(message)
+
 class AgentClient(
     private val baseUrl: String = BuildConfig.AGENT_BASE_URL,
     var token: String = BuildConfig.AGENT_TOKEN
@@ -90,6 +92,9 @@ class AgentClient(
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (code == 429) {
+                throw AgentLimitException(raw.ifBlank { "limit" })
+            }
             if (code !in 200..299) {
                 throw IOException("Agent API HTTP $code: $raw")
             }
