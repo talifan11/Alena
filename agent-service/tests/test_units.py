@@ -42,6 +42,16 @@ class SocraticTests(unittest.TestCase):
             "fallback",
         )
 
+    def test_simple_math_answer(self) -> None:
+        self.assertEqual(socratic.simple_math_answer("5+10"), "5 + 10 = 15")
+        self.assertEqual(
+            socratic.simple_math_answer("сколько будет 5 + 10?"),
+            "5 + 10 = 15",
+        )
+        self.assertIsNone(
+            socratic.simple_math_answer("у меня 5 яблок и 10 груш")
+        )
+
     def test_chat_messages_include_history(self) -> None:
         messages = chat_messages(
             {"display_name": "Алиса"},

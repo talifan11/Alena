@@ -52,6 +52,31 @@ def welcome(student: dict, task: dict) -> str:
     )
 
 
+def simple_math_answer(text: str) -> str | None:
+    normalized = normalize_text(text).replace(",", ".")
+    match = re.fullmatch(
+        r"\s*(?:сколько\s+будет\s+)?(-?\d+)\s*([+\-*/])\s*(-?\d+)\s*\??\s*",
+        normalized,
+    )
+    if match is None:
+        return None
+    left, operator, right = match.groups()
+    a, b = int(left), int(right)
+    if operator == "+":
+        result = a + b
+    elif operator == "-":
+        result = a - b
+    elif operator == "*":
+        result = a * b
+    elif b == 0:
+        return "На ноль делить нельзя. Давай попробуем другой пример."
+    else:
+        result = a / b
+    if isinstance(result, float) and result.is_integer():
+        result = int(result)
+    return f"{a} {operator} {b} = {result}"
+
+
 def chat_fallback(text: str, avoid: str | None = None) -> str:
     replies = [
         "Интересно. Расскажи чуть подробнее?",

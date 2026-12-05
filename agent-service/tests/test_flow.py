@@ -192,6 +192,9 @@ class AgentFlowTests(unittest.TestCase):
             reply["message"]["content"], another["message"]["content"]
         )
 
+        math = self._send(session["id"], self.child, "5+10")
+        self.assertIn("15", math["message"]["content"])
+
         teacher_view = self.client.get(
             f"/api/v1/sessions/{session['id']}", headers=self.teacher
         )

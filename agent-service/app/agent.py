@@ -278,10 +278,14 @@ class AgentService:
                 ),
                 None,
             )
-            fallback = socratic.chat_fallback(cleaned, avoid=previous)
-            content = self._phrase_chat(
-                student, task, cleaned, fallback, history=prior
-            )
+            local_answer = socratic.simple_math_answer(cleaned)
+            if local_answer is not None:
+                content = local_answer
+            else:
+                fallback = socratic.chat_fallback(cleaned, avoid=previous)
+                content = self._phrase_chat(
+                    student, task, cleaned, fallback, history=prior
+                )
             assistant_message = repo.add_message(
                 self.db,
                 session_id=session_id,
