@@ -9,6 +9,7 @@ keystore/
 
 # android / gradle
 .gradle/
+.kotlin/
 build/
 */build/
 local.properties
@@ -19,10 +20,23 @@ captures/
 .cxx/
 *.hprof
 
+# agent service
+agent-service/.venv/
+agent-service/data/
+agent-service/*.db
+agent-service/.env
+__pycache__/
+*.pyc
+
 # local tooling
 _ref_assets/
 .multitool/
 .gigatool/
+
+# local runbooks with server details
+docs/*.local.md
+deploy/**/*.local.md
+docs/tokenapi.txt
 
 sovenok-hero-v2.jpg
 hero-cartoon.jpg

@@ -51,6 +51,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -73,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.talifan11.sovenok.R
 import com.talifan11.sovenok.data.Content
+import com.talifan11.sovenok.data.TaskContext
 import com.talifan11.sovenok.data.TaskItem
 import com.talifan11.sovenok.data.TaskStatus
 import com.talifan11.sovenok.state.AppState
@@ -482,6 +484,20 @@ fun LessonScreen(state: AppState) {
     var answer by remember { mutableStateOf("") }
     var hint by remember { mutableStateOf(false) }
     var solved by remember { mutableStateOf(false) }
+    val taskContext = remember {
+        TaskContext(
+            id = "lesson-addition",
+            title = "Сложение",
+            subject = "Математика",
+            prompt = "У Алисы было 7 яблок. Мама дала ещё 5. Сколько яблок стало?",
+            grade = state.grade,
+            hint = "Сначала добери до десяти: 7 + 3 = 10. Осталось прибавить 2."
+        )
+    }
+    LaunchedEffect(taskContext.id) { state.setTaskContext(taskContext) }
+    DisposableEffect(taskContext.id) {
+        onDispose { state.clearActiveTask(taskContext.id) }
+    }
 
     Column(
         Modifier
@@ -624,7 +640,7 @@ fun LessonScreen(state: AppState) {
             style = Txt.micro,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(70.dp))
     }
 
     if (solved) {
@@ -693,6 +709,19 @@ fun QuizScreen(state: AppState) {
     var score by remember { mutableIntStateOf(0) }
     val question = Content.quiz[index]
     val last = Content.quiz.lastIndex
+    val taskContext = remember(question.text, state.grade) {
+        TaskContext(
+            id = "quiz-${question.text.hashCode()}",
+            title = "Викторина",
+            subject = "Викторина",
+            prompt = question.text,
+            grade = state.grade
+        )
+    }
+    LaunchedEffect(taskContext.id) { state.setTaskContext(taskContext) }
+    DisposableEffect(taskContext.id) {
+        onDispose { state.clearActiveTask(taskContext.id) }
+    }
 
     Column(
         Modifier
@@ -758,7 +787,7 @@ fun QuizScreen(state: AppState) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(70.dp))
     }
 }
 

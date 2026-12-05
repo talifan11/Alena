@@ -14,12 +14,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.talifan11.sovenok.state.AppState
 import com.talifan11.sovenok.state.Screen
 import com.talifan11.sovenok.state.showsNav
@@ -74,11 +77,23 @@ fun SovenokApp(state: AppState) {
                         Screen.Shop -> ShopScreen(state)
                     }
                 }
+                if (state.activeTask != null && state.screen !is Screen.Mistake) {
+                    AssistantFab(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(start = 16.dp, bottom = 16.dp),
+                        onClick = { state.openHelper() }
+                    )
+                }
             }
             if (state.screen.showsNav) {
                 BottomNav(state.screen) { state.root(it) }
             }
         }
+    }
+
+    if (state.helperOpen) {
+        AssistantSheet(state)
     }
 
     LaunchedEffect(Unit) {

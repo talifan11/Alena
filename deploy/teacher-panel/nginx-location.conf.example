@@ -1,0 +1,9 @@
+location = /teacher {
+    return 301 /teacher/;
+}
+
+location /teacher/ {
+    alias /var/www/alena-teacher/;
+    index index.html;
+    try_files $uri $uri/ =404;
+}

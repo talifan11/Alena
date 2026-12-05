@@ -530,6 +530,16 @@ fun OwlImage(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun AssistantOwl(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.owl_assistant),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.clip(CircleShape)
+    )
+}
+
+@Composable
 fun Dots(count: Int, active: Int, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         repeat(count) { index ->

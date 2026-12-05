@@ -1,0 +1,1 @@
+"""Sovyonok agent service prototype."""

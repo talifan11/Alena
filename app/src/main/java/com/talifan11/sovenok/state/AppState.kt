@@ -8,8 +8,11 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.talifan11.sovenok.BuildConfig
+import com.talifan11.sovenok.data.AgentClient
+import com.talifan11.sovenok.data.TaskContext
 import com.talifan11.sovenok.update.UpdateInfo
 import com.talifan11.sovenok.update.Updater
+import kotlinx.coroutines.CancellationException
 
 class AppState(context: Context) {
 
@@ -64,6 +67,20 @@ class AppState(context: Context) {
         add(ChatMessage("Привет! Я Сова. Спрашивай про домашку — разберём по шагам.", false))
         add(ChatMessage("Например: «Как решить 7 + 5?»", false))
     }
+
+    var activeTask by mutableStateOf<TaskContext?>(null)
+        private set
+    var helperOpen by mutableStateOf(false)
+        private set
+    var helperLoading by mutableStateOf(false)
+        private set
+    var helperOffline by mutableStateOf(false)
+        private set
+    val helperMessages = mutableStateListOf<ChatMessage>()
+
+    private var helperSessionId: String? = null
+    private var helperTaskId: String? = null
+    private val agentClient = AgentClient()
 
     fun push(target: Screen) {
         stack = stack + target
@@ -134,6 +151,87 @@ class AppState(context: Context) {
     fun updateReminders(value: Boolean) {
         reminders = value
         prefs.edit().putBoolean("reminders", value).apply()
+    }
+
+    fun setTaskContext(task: TaskContext) {
+        val changed = activeTask?.id != task.id
+        activeTask = task
+        if (changed) {
+            helperSessionId = null
+            helperTaskId = null
+            helperMessages.clear()
+            helperOpen = false
+        }
+    }
+
+    fun clearActiveTask(id: String) {
+        if (activeTask?.id != id) return
+        activeTask = null
+        helperOpen = false
+        helperSessionId = null
+        helperTaskId = null
+        helperMessages.clear()
+    }
+
+    fun openHelper() {
+        val task = activeTask ?: return
+        if (helperTaskId != task.id) {
+            helperTaskId = task.id
+            helperSessionId = null
+            helperMessages.clear()
+            helperMessages.add(
+                ChatMessage(
+                    "Вижу, ты работаешь над «${task.title}». Давай разберёмся. Что уже понятно?",
+                    false
+                )
+            )
+        }
+        helperOffline = false
+        helperOpen = true
+    }
+
+    fun closeHelper() {
+        helperOpen = false
+    }
+
+    suspend fun askHelper(text: String) {
+        val task = activeTask ?: return
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        if (helperTaskId != task.id) openHelper()
+        helperMessages.add(ChatMessage(clean, true))
+        helperLoading = true
+        try {
+            val sessionId = helperSessionId ?: run {
+                val session = agentClient.openHelper(task)
+                helperSessionId = session.id
+                session.id
+            }
+            val reply = agentClient.send(sessionId, clean)
+            helperMessages.add(ChatMessage(reply, false))
+            helperOffline = false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            helperMessages.add(ChatMessage(localHelperReply(task, clean), false))
+            helperOffline = true
+        } finally {
+            helperLoading = false
+        }
+    }
+
+    private fun localHelperReply(task: TaskContext, text: String): String {
+        val lower = text.lowercase()
+        return when {
+            "привет" in lower ->
+                "Привет! Ты сейчас на задании «${task.title}». Что уже понятно?"
+            "ответ" in lower || "реши" in lower ->
+                "Готовый ответ не дам. ${task.hint ?: "Давай разберём по шагам: что известно?"}"
+            "не понимаю" in lower || "как" in lower ->
+                task.hint ?: "Ты сейчас работаешь над «${task.title}». Что уже известно? Что нужно найти?"
+            else ->
+                task.hint ?: "Ты сейчас работаешь над «${task.title}». Что уже известно? Что нужно найти?"
+        }
     }
 
     fun markTutorialSeen() {

@@ -38,6 +38,8 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.talifan11.sovenok.R
 import com.talifan11.sovenok.data.AwardItem
 import com.talifan11.sovenok.data.Content
+import com.talifan11.sovenok.data.TaskContext
 import com.talifan11.sovenok.state.AppState
 import com.talifan11.sovenok.state.Screen
 import kotlinx.coroutines.launch
@@ -516,6 +519,20 @@ private fun TimelineRow(
 @Composable
 fun MistakeScreen(state: AppState, answer: String) {
     var picked by remember { mutableIntStateOf(-1) }
+    val taskContext = remember(answer, state.grade) {
+        TaskContext(
+            id = "mistake-$answer",
+            title = "Разбор ошибки",
+            subject = "Математика",
+            prompt = "В задаче «7 + 5» получился ответ $answer, а верный — 12. Помоги разобраться, где ошибка.",
+            grade = state.grade,
+            hint = "Сначала добери до десяти: 7 + 3 = 10, осталось прибавить 2."
+        )
+    }
+    LaunchedEffect(taskContext.id) { state.setTaskContext(taskContext) }
+    DisposableEffect(taskContext.id) {
+        onDispose { state.clearActiveTask(taskContext.id) }
+    }
 
     Column(Modifier.fillMaxSize()) {
         Column(
@@ -637,7 +654,7 @@ fun MistakeScreen(state: AppState, answer: String) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             GreenButton("Понятно", Modifier.fillMaxWidth()) { state.back() }
             Spacer(Modifier.height(7.dp))
-            GhostButton("Спросить Сову", Modifier.fillMaxWidth()) { state.root(Screen.Chat) }
+            GhostButton("Спросить Сову", Modifier.fillMaxWidth()) { state.openHelper() }
         }
     }
 }

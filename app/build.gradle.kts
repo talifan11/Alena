@@ -9,13 +9,23 @@ android {
     compileSdk = 35
 
     val keystorePath: String? = System.getenv("SOVENOK_KEYSTORE")
+    val agentBaseUrl = (System.getenv("SOVENOK_AGENT_BASE_URL")
+        ?: "http://10.0.2.2:8080/api/v1")
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+    val agentToken = (System.getenv("SOVENOK_AGENT_TOKEN")
+        ?: "demo-child-token")
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
 
     defaultConfig {
         applicationId = "com.talifan11.sovenok"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.0.8-alpha"
+        versionCode = 10
+        versionName = "0.0.9-alpha"
+        buildConfigField("String", "AGENT_BASE_URL", "\"$agentBaseUrl\"")
+        buildConfigField("String", "AGENT_TOKEN", "\"$agentToken\"")
     }
 
     signingConfigs {
