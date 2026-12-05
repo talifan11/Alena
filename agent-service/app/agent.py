@@ -280,19 +280,16 @@ class AgentService:
                 None,
             )
             current_math = socratic.parse_math(cleaned)
-            last_child = next(
-                (
-                    item
-                    for item in reversed(prior)
-                    if item["role"] == "child"
-                ),
-                None,
-            )
-            pending_math = (
-                socratic.parse_math(last_child["content"])
-                if last_child is not None
-                else None
-            )
+            pending_math = None
+            for item in reversed(prior):
+                if item["role"] == "assistant":
+                    if item["content"].startswith("Верно!"):
+                        break
+                    continue
+                parsed = socratic.parse_math(item["content"])
+                if parsed is not None and parsed.given is None:
+                    pending_math = parsed
+                    break
             number = socratic.parse_number(cleaned)
             local_answer: str | None = None
 

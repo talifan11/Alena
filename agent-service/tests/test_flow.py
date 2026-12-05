@@ -196,6 +196,10 @@ class AgentFlowTests(unittest.TestCase):
         self.assertNotIn("15", math["message"]["content"])
         self.assertIn("Напиши", math["message"]["content"])
 
+        hint = self._send(session["id"], self.child, "не знаю")
+        self.assertNotIn("15", hint["message"]["content"])
+        self.assertIn("проверю", hint["message"]["content"])
+
         solved = self._send(session["id"], self.child, "15")
         self.assertIn("Верно", solved["message"]["content"])
         self.assertIn("15", solved["message"]["content"])
