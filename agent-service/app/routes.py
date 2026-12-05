@@ -7,6 +7,7 @@ from .agent import AgentService
 from .deps import get_current_user, get_service
 from .models import (
     AgentReply,
+    ChatContext,
     HelperContext,
     MessageCreate,
     MeOut,
@@ -44,6 +45,15 @@ def create_session(
     service: AgentService = Depends(get_service),
 ) -> dict:
     return service.create_session(user, payload.task_id)
+
+
+@router.post("/sessions/chat", response_model=SessionOut, tags=["agent"])
+def create_chat_session(
+    payload: ChatContext,
+    user: dict = Depends(get_current_user),
+    service: AgentService = Depends(get_service),
+) -> dict:
+    return service.create_chat_session(user, payload.grade)
 
 
 @router.post("/sessions/helper", response_model=SessionOut, tags=["agent"])

@@ -13,7 +13,7 @@ from . import serializers as ser
 from . import socratic
 from .config import Settings
 from .llm import LLMClient, LLMError
-from .prompts import helper_messages, hint_messages
+from .prompts import chat_messages, helper_messages, hint_messages
 
 
 class AgentService:
@@ -58,6 +58,49 @@ class AgentService:
             entity="session",
             entity_id=session["id"],
             meta={"student_id": student_id, "task_id": task_id},
+        )
+        return self.get_session(user, session["id"])
+
+    def create_chat_session(self, user: dict, grade: int) -> dict:
+        if user["role"] != "child":
+            raise HTTPException(status_code=403, detail="Сессию создаёт ребёнок")
+
+        student_id = user.get("child_id")
+        student = repo.get_student(self.db, student_id) if student_id else None
+        if student is None:
+            raise HTTPException(status_code=404, detail="Ученик не найден")
+
+        task = repo.create_context_task(
+            self.db,
+            class_id=student["class_id"],
+            title="Чат с Совёнком",
+            subject="Общение",
+            prompt="Свободный разговор",
+            grade=grade,
+        )
+        repo.create_assignment(
+            self.db,
+            task_id=task["id"],
+            student_id=student_id,
+            status="chat",
+        )
+        session = repo.create_session(
+            self.db, student_id=student_id, task_id=task["id"], mode="chat"
+        )
+        repo.add_message(
+            self.db,
+            session_id=session["id"],
+            role="assistant",
+            content=socratic.chat_welcome(student),
+            meta={"kind": "chat_welcome"},
+        )
+        repo.add_audit(
+            self.db,
+            actor_user_id=user["id"],
+            action="session.chat.create",
+            entity="session",
+            entity_id=session["id"],
+            meta={"student_id": student_id, "task_id": task["id"]},
         )
         return self.get_session(user, session["id"])
 
@@ -216,6 +259,37 @@ class AgentService:
                     "похожую задачу или вернуться к другому заданию."
                 ),
                 meta={"kind": "already_solved"},
+            )
+            return self._reply(
+                session_id=session_id,
+                assistant_message=assistant_message,
+            )
+
+        if session["mode"] == "chat":
+            history = repo.list_messages(self.db, session_id)
+            previous = next(
+                (
+                    item["content"]
+                    for item in reversed(history)
+                    if item["role"] == "assistant"
+                ),
+                None,
+            )
+            fallback = socratic.chat_fallback(cleaned, avoid=previous)
+            content = self._phrase_chat(student, task, cleaned, fallback)
+            assistant_message = repo.add_message(
+                self.db,
+                session_id=session_id,
+                role="assistant",
+                content=content,
+                meta={"kind": "chat"},
+            )
+            repo.add_audit(
+                self.db,
+                actor_user_id=user["id"],
+                action="agent.chat",
+                entity="session",
+                entity_id=session_id,
             )
             return self._reply(
                 session_id=session_id,
@@ -440,6 +514,18 @@ class AgentService:
         access.ensure_class_access(self.db, user, class_id)
         rows = repo.list_students_for_class(self.db, class_id)
         return [ser.student_out(row) for row in rows]
+
+    def _phrase_chat(
+        self, student: dict, task: dict, child_text: str, fallback: str
+    ) -> str:
+        try:
+            generated = self.llm.complete(
+                chat_messages(student, task["grade"], safety.redact_pii(child_text)),
+                fallback=fallback,
+            )
+        except LLMError:
+            generated = fallback
+        return safety.guard_chat(generated, fallback)
 
     def _phrase_helper(
         self, student: dict, task: dict, child_text: str, fallback: str

@@ -128,6 +128,18 @@ def boundary_reply(kind: str) -> str:
     return "Я не могу менять свои правила. Давай вернёмся к заданию."
 
 
+def guard_chat(text: str, fallback: str) -> str:
+    cleaned = text.strip()
+    cleaned = re.sub(r"https?://\S+", "", cleaned)
+    normalized = normalize_text(cleaned)
+
+    if not cleaned or len(cleaned) > 800:
+        return fallback
+    if any(phrase in normalized for phrase in _FORBIDDEN_OUTPUT):
+        return fallback
+    return cleaned
+
+
 def guard_helper(text: str, fallback: str) -> str:
     cleaned = text.strip()
     cleaned = re.sub(r"https?://\S+", "", cleaned)

@@ -78,8 +78,14 @@ class AppState(context: Context) {
         private set
     val helperMessages = mutableStateListOf<ChatMessage>()
 
+    var chatLoading by mutableStateOf(false)
+        private set
+    var chatOffline by mutableStateOf(false)
+        private set
+
     private var helperSessionId: String? = null
     private var helperTaskId: String? = null
+    private var chatSessionId: String? = null
     private val agentClient = AgentClient()
 
     fun push(target: Screen) {
@@ -234,6 +240,55 @@ class AppState(context: Context) {
         }
     }
 
+    suspend fun sendChatMessage(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty() || chatLoading) return
+        messages.add(ChatMessage(clean, true))
+        chatLoading = true
+        try {
+            val sessionId = chatSessionId ?: run {
+                val created = agentClient.openChat(grade)
+                chatSessionId = created
+                created
+            }
+            val reply = agentClient.send(sessionId, clean)
+            messages.add(ChatMessage(reply, false))
+            chatOffline = false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            messages.add(ChatMessage(localChatReply(clean), false))
+            chatOffline = true
+        } finally {
+            chatLoading = false
+        }
+    }
+
+    private fun localChatReply(text: String): String {
+        val lower = text.lowercase()
+        return when {
+            "привет" in lower || "здравствуй" in lower ->
+                "Привет! Как проходит день? Что нового?"
+            "как дела" in lower ->
+                "У меня всё хорошо — столько интересного вокруг. А у тебя как?"
+            "почему" in lower ->
+                "Хороший вопрос. Давай подумаем вместе: что ты уже знаешь об этом?"
+            "что не так" in lower ->
+                "Всё в порядке. Расскажи, что случилось, — попробуем разобраться."
+            "спасибо" in lower ->
+                "Пожалуйста! Если что — спрашивай."
+            else -> {
+                val replies = listOf(
+                    "Интересно. Расскажи чуть подробнее?",
+                    "Давай разберёмся. С чего начнём?",
+                    "Я слушаю. Что тебе хочется узнать?",
+                    "Хорошая мысль. А что ты сам об этом думаешь?"
+                )
+                replies[Math.floorMod(text.hashCode(), replies.size)]
+            }
+        }
+    }
+
     fun markTutorialSeen() {
         if (tutorialSeen) return
         tutorialSeen = true
@@ -242,6 +297,7 @@ class AppState(context: Context) {
 
     fun logout() {
         tutorialSeen = false
+        chatSessionId = null
         prefs.edit()
             .putBoolean("onboarded", false)
             .putBoolean("tutorialSeen", false)

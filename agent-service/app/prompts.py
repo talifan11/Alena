@@ -9,6 +9,21 @@ SYSTEM_PROMPT = """Ты «Совёнок», ИИ-наставник для уч�
 """
 
 
+def chat_messages(student: dict, grade: int, child_text: str) -> list[dict]:
+    system = (
+        f"{SYSTEM_PROMPT}\n"
+        f"Ученик: {student['display_name']}, {grade} класс.\n"
+        "Сейчас у вас свободный разговор, а не урок. Отвечай тепло и коротко, "
+        "одним-двумя предложениями. Можно поддержать тему и объяснить простыми "
+        "словами. Если просят готовое домашнее задание — не давай ответ, "
+        "предложи разобрать по шагам. Не задавай много вопросов подряд."
+    )
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": child_text},
+    ]
+
+
 def helper_messages(
     student: dict, task: dict, child_text: str
 ) -> list[dict]:

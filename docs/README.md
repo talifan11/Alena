@@ -1,6 +1,6 @@
 # Документация «Совёнка»
 
-Статус: alpha. Актуально на 5 декабря 2026 года. Версия приложения: `0.0.9-alpha`, `versionCode 10`.
+Статус: alpha. Актуально на 5 декабря 2026 года. Версия приложения: `0.0.10-alpha`, `versionCode 11`.
 
 ## Карта документов
 
@@ -13,7 +13,7 @@
 - [teacher-panel.md](teacher-panel.md) — кабинет учителя: экраны, данные, localStorage, ограничения.
 - [deploy.md](deploy.md) — сборка APK, релизы, VPS и выгрузка панели.
 - [decisions.md](decisions.md) — журнал продуктовых и технических решений.
-- [changelog.md](changelog.md) — выпуски `0.0.1`–`0.0.9` и alpha-панели.
+- [changelog.md](changelog.md) — выпуски `0.0.1`–`0.0.10` и alpha-панели.
 
 ## Правила
 
@@ -25,6 +25,6 @@
 
 ## Быстрые ссылки
 
-- APK: https://github.com/talifan11/Alena/releases/tag/v0.0.9-alpha
+- APK: https://github.com/talifan11/Alena/releases/tag/v0.0.10-alpha
 - Кабинет учителя: https://83-222-24-64.sslip.io/teacher/
 - Корневой README: [../README.md](../README.md)

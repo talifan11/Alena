@@ -25,6 +25,10 @@ class HelperContext(BaseModel):
     grade: int = Field(default=2, ge=1, le=4)
 
 
+class ChatContext(BaseModel):
+    grade: int = Field(default=2, ge=1, le=4)
+
+
 class MessageCreate(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
 

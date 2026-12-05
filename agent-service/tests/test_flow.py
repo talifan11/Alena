@@ -121,6 +121,42 @@ class AgentFlowTests(unittest.TestCase):
         )
         self.assertEqual(forbidden_send.status_code, 403)
 
+    def test_free_chat_session_answers(self) -> None:
+        response = self.client.post(
+            "/api/v1/sessions/chat", json={"grade": 2}, headers=self.child
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        session = response.json()
+        self.assertEqual(session["mode"], "chat")
+        self.assertIn("Привет", session["messages"][0]["content"])
+
+        reply = self._send(session["id"], self.child, "Как дела?")
+        self.assertEqual(reply["session_status"], "active")
+        self.assertIsNone(reply["attempt"])
+        self.assertTrue(reply["message"]["content"].strip())
+
+        another = self._send(session["id"], self.child, "Почему небо голубое?")
+        self.assertNotEqual(
+            reply["message"]["content"], another["message"]["content"]
+        )
+
+        teacher_view = self.client.get(
+            f"/api/v1/sessions/{session['id']}", headers=self.teacher
+        )
+        self.assertEqual(teacher_view.status_code, 200, teacher_view.text)
+
+        forbidden = self.client.post(
+            "/api/v1/sessions/chat", json={"grade": 2}, headers=self.parent
+        )
+        self.assertEqual(forbidden.status_code, 403)
+
+        tasks = self.client.get(
+            "/api/v1/students/st_alisa/tasks", headers=self.child
+        )
+        self.assertEqual(
+            [task["id"] for task in tasks.json()], ["task_apples"]
+        )
+
     def test_helper_session_knows_current_task(self) -> None:
         context = {
             "title": "Сложение",

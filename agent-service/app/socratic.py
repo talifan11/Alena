@@ -52,6 +52,31 @@ def welcome(student: dict, task: dict) -> str:
     )
 
 
+def chat_fallback(text: str, avoid: str | None = None) -> str:
+    replies = [
+        "Интересно. Расскажи чуть подробнее?",
+        "Давай разберёмся. С чего начнём?",
+        "Я слушаю. Что тебе хочется узнать?",
+        "Хорошая мысль. А что ты сам об этом думаешь?",
+        "Расскажи чуть подробнее — что тебе интересно?",
+    ]
+    weight = sum(ord(char) for char in text) if text else 0
+    for offset in range(len(replies)):
+        candidate = replies[(weight + offset) % len(replies)]
+        if candidate != avoid:
+            return candidate
+    return replies[0]
+
+
+def chat_welcome(student: dict) -> str:
+    return (
+        f"Привет, {student['display_name']}! Я Совёнок. "
+        "Можно спросить меня о чём угодно: про учёбу, книги, динозавров "
+        "или просто как дела. Учитель и родитель видят нашу переписку, "
+        "я не храню секретов."
+    )
+
+
 def helper_welcome(student: dict, task: dict) -> str:
     return (
         f"Привет, {student['display_name']}! Вижу, ты работаешь над "

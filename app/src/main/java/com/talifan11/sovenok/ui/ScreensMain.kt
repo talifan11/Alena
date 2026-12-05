@@ -80,7 +80,6 @@ import com.talifan11.sovenok.data.TaskStatus
 import com.talifan11.sovenok.state.AppState
 import com.talifan11.sovenok.state.ChatMessage
 import com.talifan11.sovenok.state.Screen
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -1020,18 +1019,15 @@ fun ChatScreen(state: AppState) {
 
     fun send() {
         val text = input.trim()
-        if (text.isEmpty()) return
-        state.messages.add(ChatMessage(text, true))
+        if (text.isEmpty() || state.chatLoading) return
         input = ""
-        scope.launch {
-            delay(700)
-            state.messages.add(ChatMessage(reply(text), false))
-        }
+        scope.launch { state.sendChatMessage(text) }
     }
 
-    LaunchedEffect(state.messages.size) {
-        if (state.messages.isNotEmpty()) {
-            listState.animateScrollToItem(state.messages.lastIndex)
+    LaunchedEffect(state.messages.size, state.chatLoading) {
+        val count = state.messages.size + if (state.chatLoading) 1 else 0
+        if (count > 0) {
+            listState.animateScrollToItem(count - 1)
         }
     }
 
@@ -1054,6 +1050,9 @@ fun ChatScreen(state: AppState) {
         ) {
             items(state.messages.size) { index ->
                 ChatRow(state.messages[index])
+            }
+            if (state.chatLoading) {
+                item { ChatTypingRow() }
             }
         }
         Row(
@@ -1089,8 +1088,8 @@ fun ChatScreen(state: AppState) {
                 Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(Paper.gold)
-                    .clickable { send() },
+                    .background(if (state.chatLoading) Paper.line2 else Paper.gold)
+                    .clickable(enabled = !state.chatLoading) { send() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -1120,7 +1119,7 @@ private fun ChatRow(message: ChatMessage) {
         }
     } else {
         Row(verticalAlignment = Alignment.Top) {
-            OwlImage(Modifier.size(34.dp))
+            AssistantOwl(Modifier.size(34.dp))
             Spacer(Modifier.width(8.dp))
             Box(
                 Modifier
@@ -1136,13 +1135,22 @@ private fun ChatRow(message: ChatMessage) {
     }
 }
 
-private fun reply(text: String): String = when {
-    text.contains("7 + 5") || text.contains("7+5") || text.contains("12") ->
-        "7 + 5 = 12. Добираем до десяти: 7 + 3 = 10, осталось 2. Проверь на пальцах — сходится."
-    text.contains("привет", ignoreCase = true) ->
-        "Привет! Что разбираем сегодня — задачу, чтение или окружающий мир?"
-    text.contains("чита", ignoreCase = true) ->
-        "Читай по абзацу и после каждого называй главную мысль своими словами. Так запоминается лучше."
-    else ->
-        "Давай по шагам: что известно, что нужно найти и что мешает. Начнём с первого."
+@Composable
+private fun ChatTypingRow() {
+    Row(verticalAlignment = Alignment.Top) {
+        AssistantOwl(Modifier.size(34.dp))
+        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(16.dp, 16.dp, 16.dp, 5.dp))
+                .background(Paper.card)
+                .border(1.dp, Paper.line2, RoundedCornerShape(16.dp, 16.dp, 16.dp, 5.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp)
+        ) {
+            Text(
+                "Совёнок думает…",
+                style = Txt.small.copy(fontSize = 10.5.sp, color = Paper.muted)
+            )
+        }
+    }
 }

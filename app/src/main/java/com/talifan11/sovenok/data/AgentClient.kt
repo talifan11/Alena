@@ -30,6 +30,11 @@ class AgentClient(
         HelperSession(json.getString("id"), welcome)
     }
 
+    suspend fun openChat(grade: Int): String = withContext(Dispatchers.IO) {
+        val json = post("/sessions/chat", JSONObject().put("grade", grade))
+        json.getString("id")
+    }
+
     suspend fun send(sessionId: String, text: String): String =
         withContext(Dispatchers.IO) {
             val json = post(
