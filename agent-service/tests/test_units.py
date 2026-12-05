@@ -48,28 +48,20 @@ class SocraticTests(unittest.TestCase):
         assert task is not None
         self.assertEqual(task.result, 15)
 
+        plan = socratic.math_plan(task)
+        self.assertEqual(len(plan), 2)
+        self.assertEqual(plan[0].expected, 10)
+        self.assertEqual(plan[1].expected, 15)
+        self.assertIn("5 + 5", plan[0].prompt)
+
         start = socratic.math_start(task)
-        self.assertIn("5 + 10", start)
+        self.assertIn("Сколько будет 5 + 5", start)
         self.assertNotIn("15", start)
-        self.assertIn("Напиши", start)
 
-        self.assertIn("Верно", socratic.math_check(task, 15))
-
-        wrong = socratic.math_check(task, 32)
-        self.assertIn("5 + 2 = 7", wrong)
-        self.assertNotIn("15", wrong)
-
-        step = socratic.math_check(task, 32, attempts=1)
-        self.assertIn("7 + 8", step)
-        self.assertNotIn("15", step)
-
-        reveal = socratic.math_check(task, 32, attempts=2)
-        self.assertIn("5 + 10 = 15", reveal)
-
-        final = socratic.math_check(task, 32, attempts=3)
-        self.assertIn("Правильный ответ — 15", final)
-
-        self.assertIn("Напиши", socratic.math_hint(task))
+        hint = socratic.math_step_hint(plan[0], 0)
+        self.assertIn("5 + 5", hint)
+        self.assertIn("по одному", hint)
+        self.assertNotIn("10", hint)
 
         self.assertIsNone(
             socratic.parse_math("у меня 5 яблок и 10 груш")

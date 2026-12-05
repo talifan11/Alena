@@ -193,12 +193,12 @@ class AgentFlowTests(unittest.TestCase):
         )
 
         math = self._send(session["id"], self.child, "5+10")
+        self.assertIn("5 + 5", math["message"]["content"])
         self.assertNotIn("15", math["message"]["content"])
-        self.assertIn("Напиши", math["message"]["content"])
 
-        hint = self._send(session["id"], self.child, "не знаю")
-        self.assertNotIn("15", hint["message"]["content"])
-        self.assertIn("проверю", hint["message"]["content"])
+        first = self._send(session["id"], self.child, "10")
+        self.assertIn("Верно, 10", first["message"]["content"])
+        self.assertIn("10 + 5", first["message"]["content"])
 
         solved = self._send(session["id"], self.child, "15")
         self.assertIn("Верно", solved["message"]["content"])
@@ -206,13 +206,15 @@ class AgentFlowTests(unittest.TestCase):
 
         self._send(session["id"], self.child, "4+4")
         wrong = self._send(session["id"], self.child, "32")
-        self.assertIn("4 + 2 = 6", wrong["message"]["content"])
-        step = self._send(session["id"], self.child, "32")
-        self.assertIn("6 + 2", step["message"]["content"])
+        self.assertIn("прибавь 2", wrong["message"]["content"])
+        wrong = self._send(session["id"], self.child, "32")
+        self.assertIn("прибавь 2", wrong["message"]["content"])
         reveal = self._send(session["id"], self.child, "32")
-        self.assertIn("4 + 4 = 8", reveal["message"]["content"])
-        final = self._send(session["id"], self.child, "32")
-        self.assertIn("Правильный ответ — 8", final["message"]["content"])
+        self.assertIn("4 + 2 = 6", reveal["message"]["content"])
+        self.assertIn("6 + 2", reveal["message"]["content"])
+
+        final = self._send(session["id"], self.child, "8")
+        self.assertIn("Верно! 4 + 4 = 8", final["message"]["content"])
 
         teacher_view = self.client.get(
             f"/api/v1/sessions/{session['id']}", headers=self.teacher

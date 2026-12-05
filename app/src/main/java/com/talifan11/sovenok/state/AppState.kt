@@ -286,6 +286,8 @@ class AppState(context: Context) {
             val reply = agentClient.send(sessionId, clean)
             messages.add(ChatMessage(reply, false))
             saveChat()
+            localMathTask = null
+            localMathWrong = 0
             chatOffline = false
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -341,28 +343,165 @@ class AppState(context: Context) {
         prefs.edit().putString("chatMessages", array.toString()).apply()
     }
 
+    private data class LocalMathTask(
+        val a: Int,
+        val op: String,
+        val b: Int,
+        val result: Int,
+        val given: Int? = null
+    )
+
+    private var localMathTask: LocalMathTask? = null
+    private var localMathStepIndex = 0
+    private var localMathWrong = 0
+
+    private fun parseMath(text: String): LocalMathTask? {
+        val normalized = text.trim().lowercase()
+            .replace("ё", "е")
+            .replace("×", "*")
+            .replace("÷", "/")
+            .replace("−", "-")
+            .replace("–", "-")
+            .replace(Regex("\\s+"), " ")
+        val match = Regex(
+            """^(?:(?:сколько\s+(?:будет|получится)|посчитай|вычисли|реши)\s*)?""" +
+                """(-?\d+)\s*([+\-*/])\s*(-?\d+)""" +
+                """(?:\s*=\s*(-?\d+))?\s*\??$"""
+        ).find(normalized) ?: return null
+        val a = match.groupValues[1].toIntOrNull() ?: return null
+        val op = match.groupValues[2]
+        val b = match.groupValues[3].toIntOrNull() ?: return null
+        val result = when (op) {
+            "+" -> a + b
+            "-" -> a - b
+            "*" -> a * b
+            else -> {
+                if (b == 0 || a % b != 0) return null
+                a / b
+            }
+        }
+        val given = match.groupValues[4].toIntOrNull()
+        return LocalMathTask(a, op, b, result, given)
+    }
+
+    private fun parseNumber(text: String): Int? =
+        Regex("""^-?\d+$""").find(text.trim())?.value?.toIntOrNull()
+
+    private data class LocalMathStep(
+        val left: Int,
+        val op: String,
+        val right: Int,
+        val expected: Int
+    ) {
+        val prompt: String get() = "Сколько будет $left $op $right?"
+    }
+
+    private fun localMathPlan(task: LocalMathTask): List<LocalMathStep> {
+        if (task.op in listOf("+", "-") && task.b > 1) {
+            val first = task.b / 2
+            val second = task.b - first
+            val middle = if (task.op == "+") task.a + first else task.a - first
+            return listOf(
+                LocalMathStep(task.a, task.op, first, middle),
+                LocalMathStep(middle, task.op, second, task.result)
+            )
+        }
+        return listOf(LocalMathStep(task.a, task.op, task.b, task.result))
+    }
+
+    private fun localMathStart(task: LocalMathTask): String {
+        val plan = localMathPlan(task)
+        return if (plan.size == 1) {
+            "Давай вместе. ${plan[0].prompt}"
+        } else {
+            "Давай по шагам. ${plan[0].prompt}"
+        }
+    }
+
+    private fun localStepHint(step: LocalMathStep): String = when (step.op) {
+        "+" -> "Начни с ${step.left} и прибавь ${step.right} по одному."
+        "-" -> "Начни с ${step.left} и отсчитай ${step.right} назад."
+        "*" -> "Сложи ${step.left} столько раз: ${step.right}."
+        else -> "Подумай, сколько раз ${step.right} помещается в ${step.left}."
+    }
+
+    private fun localMathStepHint(step: LocalMathStep, wrong: Int): String =
+        if (wrong == 0) {
+            "${step.prompt} ${localStepHint(step)}"
+        } else {
+            "${localStepHint(step)} Пересчитай и напиши."
+        }
+
     private fun localChatReply(text: String): String {
         val lower = text.lowercase()
+        val math = parseMath(text)
+        if (math != null) {
+            if (math.given != null && math.given == math.result) {
+                localMathTask = null
+                localMathStepIndex = 0
+                localMathWrong = 0
+                return "Верно! ${math.a} ${math.op} ${math.b} = ${math.result}."
+            }
+            localMathTask = math
+            localMathStepIndex = 0
+            localMathWrong = 0
+            val prefix = if (math.given != null) "Пока не то. " else ""
+            return prefix + localMathStart(math)
+        }
+        val number = parseNumber(text)
+        val task = localMathTask
+        if (number != null && task != null) {
+            val plan = localMathPlan(task)
+            val index = localMathStepIndex.coerceIn(0, plan.lastIndex)
+            val step = plan[index]
+            if (number == step.expected) {
+                if (index + 1 < plan.size) {
+                    localMathStepIndex = index + 1
+                    localMathWrong = 0
+                    return "Верно, $number! Теперь дальше. ${plan[index + 1].prompt}"
+                }
+                localMathTask = null
+                localMathStepIndex = 0
+                localMathWrong = 0
+                return "Верно! ${task.a} ${task.op} ${task.b} = ${task.result}."
+            }
+            if (localMathWrong >= 2) {
+                if (index + 1 < plan.size) {
+                    localMathStepIndex = index + 1
+                    localMathWrong = 0
+                    return "Давай я покажу: ${step.left} ${step.op} ${step.right} = " +
+                        "${step.expected}. Теперь твоя очередь. ${plan[index + 1].prompt}"
+                }
+                localMathTask = null
+                localMathStepIndex = 0
+                localMathWrong = 0
+                if (plan.size == 1) {
+                    return "Смотри: ${step.left} ${step.op} ${step.right} = ${step.expected}."
+                }
+                return "Смотри: ${step.left} ${step.op} ${step.right} = ${step.expected}. " +
+                    "Значит, ${task.a} ${task.op} ${task.b} = ${task.result}."
+            }
+            localMathWrong += 1
+            return "Пока не то. ${localMathStepHint(step, localMathWrong - 1)}"
+        }
+        if (task != null && listOf("не знаю", "не понимаю", "помоги", "не получается")
+                .any { it in lower }
+        ) {
+            val plan = localMathPlan(task)
+            val step = plan[localMathStepIndex.coerceIn(0, plan.lastIndex)]
+            localMathWrong += 1
+            return "Пока не то. ${localMathStepHint(step, localMathWrong - 1)}"
+        }
         return when {
             "привет" in lower || "здравствуй" in lower ->
-                "Привет! Как проходит день? Что нового?"
+                "Привет! Сейчас я без связи, но простой пример разберу и так."
             "как дела" in lower ->
-                "У меня всё хорошо — столько интересного вокруг. А у тебя как?"
-            "почему" in lower ->
-                "Хороший вопрос. Давай подумаем вместе: что ты уже знаешь об этом?"
-            "что не так" in lower ->
-                "Всё в порядке. Расскажи, что случилось, — попробуем разобраться."
+                "У меня всё хорошо. Сейчас нет связи, зато можно посчитать пример."
             "спасибо" in lower ->
                 "Пожалуйста! Если что — спрашивай."
-            else -> {
-                val replies = listOf(
-                    "Интересно. Расскажи чуть подробнее?",
-                    "Давай разберёмся. С чего начнём?",
-                    "Я слушаю. Что тебе хочется узнать?",
-                    "Хорошая мысль. А что ты сам об этом думаешь?"
-                )
-                replies[Math.floorMod(text.hashCode(), replies.size)]
-            }
+            else ->
+                "Сейчас я без связи с сервером и могу помочь только с примером. " +
+                    "Напиши, например, 3 + 4, — разберём по шагам."
         }
     }
 

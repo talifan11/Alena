@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sqlite3
 
 from fastapi import HTTPException
@@ -15,6 +16,18 @@ from .config import Settings
 from .llm import LLMClient, LLMError
 from .prompts import chat_messages, helper_messages, hint_messages
 from .utils import normalize_text
+
+
+def _math_state(message: dict | None) -> dict | None:
+    if message is None:
+        return None
+    try:
+        meta = json.loads(message.get("meta_json") or "{}")
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(meta, dict) or meta.get("kind") != "math":
+        return None
+    return meta
 
 
 class AgentService:
@@ -279,51 +292,141 @@ class AgentService:
                 ),
                 None,
             )
+            last_assistant = next(
+                (
+                    item
+                    for item in reversed(prior)
+                    if item["role"] == "assistant"
+                ),
+                None,
+            )
+            math_state = _math_state(last_assistant)
             current_math = socratic.parse_math(cleaned)
-            pending_math = None
-            pending_index = -1
-            for index in range(len(prior) - 1, -1, -1):
-                item = prior[index]
-                if item["role"] == "assistant":
-                    if item["content"].startswith("Верно!"):
-                        break
-                    continue
-                parsed = socratic.parse_math(item["content"])
-                if parsed is not None and parsed.given is None:
-                    pending_math = parsed
-                    pending_index = index
-                    break
-
-            wrong_attempts = 0
-            if pending_index >= 0:
-                for item in prior[pending_index + 1:]:
-                    if (
-                        item["role"] == "assistant"
-                        and item["content"].startswith("Пока не то")
-                    ):
-                        wrong_attempts += 1
-
             number = socratic.parse_number(cleaned)
             local_answer: str | None = None
+            message_meta: dict = {"kind": "chat"}
 
             if current_math is not None:
                 if current_math.given is not None:
-                    local_answer = socratic.math_check(
-                        current_math, current_math.given
-                    )
+                    if abs(
+                        float(current_math.given)
+                        - float(current_math.result)
+                    ) < 1e-9:
+                        local_answer = (
+                            f"Верно! {current_math.a} "
+                            f"{current_math.operator} {current_math.b} = "
+                            f"{current_math.result}."
+                        )
+                    else:
+                        local_answer = (
+                            f"Пока не то. {socratic.math_start(current_math)}"
+                        )
+                        message_meta = {
+                            "kind": "math",
+                            "task": (
+                                f"{current_math.a}{current_math.operator}"
+                                f"{current_math.b}"
+                            ),
+                            "step": 0,
+                            "wrong": 0,
+                        }
                 else:
                     local_answer = socratic.math_start(current_math)
-            elif number is not None and pending_math is not None:
-                local_answer = socratic.math_check(
-                    pending_math,
-                    number,
-                    attempts=wrong_attempts,
-                )
-            elif pending_math is not None and any(
-                phrase in normalize_text(cleaned)
-                for phrase in ("не знаю", "не понимаю", "не получается", "помоги")
-            ):
-                local_answer = socratic.math_hint(pending_math)
+                    message_meta = {
+                        "kind": "math",
+                        "task": (
+                            f"{current_math.a}{current_math.operator}"
+                            f"{current_math.b}"
+                        ),
+                        "step": 0,
+                        "wrong": 0,
+                    }
+            elif math_state is not None:
+                math_task = socratic.parse_math(str(math_state.get("task", "")))
+                if math_task is not None:
+                    plan = socratic.math_plan(math_task)
+                    step_index = min(
+                        max(int(math_state.get("step", 0)), 0),
+                        len(plan) - 1,
+                    )
+                    step = plan[step_index]
+                    wrong = max(int(math_state.get("wrong", 0)), 0)
+                    task_key = (
+                        f"{math_task.a}{math_task.operator}{math_task.b}"
+                    )
+                    if number is not None:
+                        if abs(float(number) - float(step.expected)) < 1e-9:
+                            if step_index + 1 < len(plan):
+                                nxt = plan[step_index + 1]
+                                local_answer = (
+                                    f"Верно, {number}! Теперь дальше. "
+                                    f"{nxt.prompt}"
+                                )
+                                message_meta = {
+                                    "kind": "math",
+                                    "task": task_key,
+                                    "step": step_index + 1,
+                                    "wrong": 0,
+                                }
+                            else:
+                                local_answer = (
+                                    f"Верно! {math_task.a} "
+                                    f"{math_task.operator} {math_task.b} = "
+                                    f"{math_task.result}."
+                                )
+                        elif wrong >= 2:
+                            if step_index + 1 < len(plan):
+                                nxt = plan[step_index + 1]
+                                local_answer = (
+                                    f"Давай я покажу: {step.left} "
+                                    f"{step.operator} {step.right} = "
+                                    f"{step.expected}. Теперь твоя очередь. "
+                                    f"{nxt.prompt}"
+                                )
+                                message_meta = {
+                                    "kind": "math",
+                                    "task": task_key,
+                                    "step": step_index + 1,
+                                    "wrong": 0,
+                                }
+                            elif len(plan) == 1:
+                                local_answer = (
+                                    f"Смотри: {step.left} "
+                                    f"{step.operator} {step.right} = "
+                                    f"{step.expected}."
+                                )
+                            else:
+                                local_answer = (
+                                    f"Смотри: {step.left} "
+                                    f"{step.operator} {step.right} = "
+                                    f"{step.expected}. Значит, "
+                                    f"{math_task.a} {math_task.operator} "
+                                    f"{math_task.b} = {math_task.result}."
+                                )
+                        else:
+                            local_answer = socratic.math_step_hint(step, wrong)
+                            message_meta = {
+                                "kind": "math",
+                                "task": task_key,
+                                "step": step_index,
+                                "wrong": wrong + 1,
+                            }
+                    elif any(
+                        phrase in normalize_text(cleaned)
+                        for phrase in (
+                            "не знаю",
+                            "не понимаю",
+                            "не получается",
+                            "помоги",
+                        )
+                    ):
+                        local_answer = socratic.math_step_hint(step, wrong)
+                        message_meta = {
+                            "kind": "math",
+                            "task": task_key,
+                            "step": step_index,
+                            "wrong": wrong + 1,
+                        }
 
             if local_answer is not None:
                 content = local_answer
@@ -337,7 +440,7 @@ class AgentService:
                 session_id=session_id,
                 role="assistant",
                 content=content,
-                meta={"kind": "chat"},
+                meta=message_meta,
             )
             repo.add_audit(
                 self.db,
