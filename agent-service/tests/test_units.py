@@ -54,7 +54,19 @@ class SocraticTests(unittest.TestCase):
         self.assertIn("Напиши", start)
 
         self.assertIn("Верно", socratic.math_check(task, 15))
-        self.assertNotIn("15", socratic.math_check(task, 12))
+
+        wrong = socratic.math_check(task, 32)
+        self.assertIn("5 + 2 = 7", wrong)
+        self.assertNotIn("15", wrong)
+
+        repeated = socratic.math_check(task, 32, attempts=1, previous=32)
+        self.assertIn("уже писал 32", repeated)
+        self.assertNotIn("15", repeated)
+
+        fingers = socratic.math_check(task, 32, attempts=2, previous=32)
+        self.assertIn("на пальцах", fingers)
+        self.assertNotEqual(repeated, fingers)
+
         self.assertIn("Напиши", socratic.math_hint(task))
 
         self.assertIsNone(
